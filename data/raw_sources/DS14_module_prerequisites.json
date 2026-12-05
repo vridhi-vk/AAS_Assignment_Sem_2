@@ -1,0 +1,77 @@
+[
+  {
+    "record_id": "PRE-001",
+    "module_id": "MOD-GIT-101",
+    "prerequisites": [],
+    "source_version": "2026.2",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "PRE-002",
+    "module_id": "MOD-DOCKER-102",
+    "prerequisites": [
+      "MOD-GIT-101"
+    ],
+    "source_version": "2026.2",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "PRE-003",
+    "module_id": "MOD-ML-103",
+    "prerequisites": [
+      "MOD-DOCKER-102"
+    ],
+    "source_version": "2026.2",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "PRE-004",
+    "module_id": "MOD-CLOUD-201",
+    "prerequisites": [],
+    "source_version": "2026.2",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "PRE-005",
+    "module_id": "MOD-SYSDES-202",
+    "prerequisites": [
+      "MOD-CLOUD-201"
+    ],
+    "source_version": "2026.2",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "PRE-006",
+    "module_id": "MOD-LEAD-203",
+    "prerequisites": [
+      "MOD-SYSDES-202"
+    ],
+    "source_version": "2026.2",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "PRE-007",
+    "module_id": "MOD-PY-301",
+    "prerequisites": [],
+    "source_version": "2026.2",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "PRE-008",
+    "module_id": "MOD-LANG-302",
+    "prerequisites": [
+      "MOD-PY-301"
+    ],
+    "source_version": "2026.2",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "PRE-009",
+    "module_id": "MOD-GCP-303",
+    "prerequisites": [
+      "MOD-LANG-302"
+    ],
+    "source_version": "2026.2",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  }
+]

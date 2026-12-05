@@ -1,0 +1,275 @@
+{
+  "schema_version": "2.0.0",
+  "owner": "Member 2 (Data Ingestion & Storage)",
+  "description": "Canonical shared field names, data types, keys, timestamps, and version identifiers for Members 1-5.",
+  "common_provenance_fields": {
+    "record_id": {"type": "STRING", "mandatory": true, "description": "Unique source record identifier"},
+    "bronze_record_id": {"type": "STRING", "mandatory": true, "description": "Immutable Bronze envelope identifier"},
+    "employee_id": {"type": "STRING", "mandatory": false, "description": "Employee identifier (EMP101..EMP104, etc.) where applicable"},
+    "source_id": {"type": "STRING", "mandatory": true, "description": "DS01..DS27 data source identifier"},
+    "source_type": {"type": "STRING", "mandatory": true, "description": "Logical source feed name"},
+    "original_source_ref": {"type": "STRING", "mandatory": true, "description": "Original file URI or document reference"},
+    "source_version": {"type": "STRING", "mandatory": true, "description": "Source/catalog/JD version identifier"},
+    "source_owner": {"type": "STRING", "mandatory": true, "description": "Business owner (HR, L&D, SME, Hiring Manager, etc.)"},
+    "ingestion_mode": {"type": "STRING", "mandatory": true, "enum": ["BATCH", "ON_DEMAND", "EVENT_DRIVEN"]},
+    "event_timestamp": {"type": "TIMESTAMP_ISO8601", "mandatory": true, "description": "Source event/creation timestamp"},
+    "ingestion_timestamp": {"type": "TIMESTAMP_ISO8601", "mandatory": true, "description": "UTC timestamp when Bronze ingested record"},
+    "sensitivity_classification": {"type": "STRING", "mandatory": true, "enum": ["INTERNAL_CATALOG", "INTERNAL_OPERATIONAL", "CONFIDENTIAL_HR", "RESTRICTED_PII"]},
+    "validation_status": {"type": "STRING", "mandatory": true, "enum": ["PENDING", "PASS", "WARN", "QUARANTINE"]},
+    "dataset_version": {"type": "STRING", "mandatory": true, "description": "Pipeline dataset release version (e.g. v2.0.0)"}
+  },
+  "entities": {
+    "employees": {
+      "primary_key": ["employee_id"],
+      "foreign_keys": ["current_role_id -> job_descriptions.jd_id", "target_role_id -> job_descriptions.jd_id"],
+      "mandatory_fields": ["employee_id", "display_name", "scenario_type", "current_role", "target_role", "existing_skills_json", "weekly_learning_hours", "department", "shift_pattern"],
+      "fields": {
+        "employee_id": "STRING",
+        "display_name": "STRING",
+        "scenario_type": "STRING",
+        "current_role": "STRING",
+        "target_role": "STRING",
+        "current_role_id": "STRING",
+        "target_role_id": "STRING",
+        "existing_skills_json": "JSON_ARRAY_STRING",
+        "required_skills_json": "JSON_ARRAY_STRING",
+        "weekly_learning_hours": "DOUBLE",
+        "department": "STRING",
+        "shift_pattern": "STRING",
+        "hire_date": "DATE_ISO8601",
+        "manager_id": "STRING",
+        "source_id": "STRING",
+        "source_version": "STRING",
+        "event_timestamp": "TIMESTAMP_ISO8601",
+        "ingestion_timestamp": "TIMESTAMP_ISO8601",
+        "sensitivity_classification": "STRING",
+        "validation_status": "STRING",
+        "dataset_version": "STRING"
+      }
+    },
+    "job_descriptions": {
+      "primary_key": ["jd_id", "jd_version"],
+      "foreign_keys": [],
+      "mandatory_fields": ["jd_id", "jd_version", "role_title", "required_skills_json", "effective_from"],
+      "fields": {
+        "jd_id": "STRING",
+        "jd_version": "STRING",
+        "role_title": "STRING",
+        "role_level": "STRING",
+        "department": "STRING",
+        "is_active": "INTEGER",
+        "required_skills_json": "JSON_ARRAY_STRING",
+        "responsibilities_json": "JSON_ARRAY_STRING",
+        "effective_from": "DATE_ISO8601",
+        "source_id": "STRING",
+        "source_version": "STRING",
+        "event_timestamp": "TIMESTAMP_ISO8601",
+        "ingestion_timestamp": "TIMESTAMP_ISO8601",
+        "dataset_version": "STRING"
+      }
+    },
+    "competency_matrix": {
+      "primary_key": ["matrix_id"],
+      "foreign_keys": ["jd_id -> job_descriptions.jd_id"],
+      "mandatory_fields": ["matrix_id", "jd_id", "jd_version", "competency_name", "required_level", "weight"],
+      "fields": {
+        "matrix_id": "STRING",
+        "jd_id": "STRING",
+        "jd_version": "STRING",
+        "competency_name": "STRING",
+        "required_level": "INTEGER",
+        "weight": "DOUBLE",
+        "source_id": "STRING",
+        "source_version": "STRING",
+        "dataset_version": "STRING"
+      }
+    },
+    "feedback_records": {
+      "primary_key": ["feedback_id"],
+      "foreign_keys": ["employee_id -> employees.employee_id"],
+      "mandatory_fields": ["feedback_id", "employee_id", "source_id", "feedback_type", "author_role", "raw_notes", "event_timestamp"],
+      "fields": {
+        "feedback_id": "STRING",
+        "employee_id": "STRING",
+        "source_id": "STRING",
+        "feedback_type": "STRING",
+        "author_role": "STRING",
+        "visibility_scope": "STRING",
+        "overall_rating": "DOUBLE",
+        "positives_json": "JSON_ARRAY_STRING",
+        "improvement_areas_json": "JSON_ARRAY_STRING",
+        "raw_notes": "STRING",
+        "event_timestamp": "TIMESTAMP_ISO8601",
+        "ingestion_timestamp": "TIMESTAMP_ISO8601",
+        "sensitivity_classification": "STRING",
+        "validation_status": "STRING",
+        "dataset_version": "STRING"
+      }
+    },
+    "appraisals": {
+      "primary_key": ["appraisal_id"],
+      "foreign_keys": ["employee_id -> employees.employee_id"],
+      "mandatory_fields": ["appraisal_id", "employee_id", "cycle_name", "appraisal_rating", "promotion_nominated", "event_timestamp"],
+      "fields": {
+        "appraisal_id": "STRING",
+        "employee_id": "STRING",
+        "cycle_name": "STRING",
+        "appraisal_rating": "DOUBLE",
+        "promotion_nominated": "INTEGER",
+        "development_gaps_json": "JSON_ARRAY_STRING",
+        "reviewer_comments": "STRING",
+        "event_timestamp": "TIMESTAMP_ISO8601",
+        "ingestion_timestamp": "TIMESTAMP_ISO8601",
+        "dataset_version": "STRING"
+      }
+    },
+    "project_delivery_history": {
+      "primary_key": ["delivery_id"],
+      "foreign_keys": ["employee_id -> employees.employee_id"],
+      "mandatory_fields": ["delivery_id", "employee_id", "project_name", "role_in_project", "delivery_outcome", "completed_date"],
+      "fields": {
+        "delivery_id": "STRING",
+        "employee_id": "STRING",
+        "project_name": "STRING",
+        "role_in_project": "STRING",
+        "tech_stack_used": "STRING",
+        "delivery_outcome": "STRING",
+        "completed_date": "DATE_ISO8601",
+        "source_id": "STRING",
+        "dataset_version": "STRING"
+      }
+    },
+    "tech_stack_assignments": {
+      "primary_key": ["stack_assignment_id"],
+      "foreign_keys": ["employee_id -> employees.employee_id"],
+      "mandatory_fields": ["stack_assignment_id", "employee_id", "current_stack_json", "target_stack_json", "target_delivery_date"],
+      "fields": {
+        "stack_assignment_id": "STRING",
+        "employee_id": "STRING",
+        "assignment_name": "STRING",
+        "current_stack_json": "JSON_ARRAY_STRING",
+        "target_stack_json": "JSON_ARRAY_STRING",
+        "ramp_up_urgency": "STRING",
+        "target_delivery_date": "DATE_ISO8601",
+        "source_id": "STRING",
+        "dataset_version": "STRING"
+      }
+    },
+    "learning_modules": {
+      "primary_key": ["module_id"],
+      "foreign_keys": [],
+      "mandatory_fields": ["module_id", "module_title", "catalog_version", "skills_covered_json", "estimated_hours", "modality"],
+      "fields": {
+        "module_id": "STRING",
+        "module_title": "STRING",
+        "catalog_version": "STRING",
+        "domain": "STRING",
+        "skills_covered_json": "JSON_ARRAY_STRING",
+        "prerequisites_json": "JSON_ARRAY_STRING",
+        "estimated_hours": "DOUBLE",
+        "modality": "STRING",
+        "target_scenarios_json": "JSON_ARRAY_STRING",
+        "dataset_version": "STRING"
+      }
+    },
+    "evaluation_rubric_templates": {
+      "primary_key": ["rubric_id"],
+      "foreign_keys": ["module_id -> learning_modules.module_id"],
+      "mandatory_fields": ["rubric_id", "module_id", "rubric_version", "practical_task_title", "pass_threshold_score", "designated_reviewer_role"],
+      "fields": {
+        "rubric_id": "STRING",
+        "module_id": "STRING",
+        "rubric_version": "STRING",
+        "practical_task_title": "STRING",
+        "practical_task_spec": "STRING",
+        "pass_threshold_score": "DOUBLE",
+        "criteria_json": "JSON_ARRAY_STRING",
+        "designated_reviewer_role": "STRING",
+        "dataset_version": "STRING"
+      }
+    },
+    "sme_reviewer_directory": {
+      "primary_key": ["sme_id"],
+      "foreign_keys": [],
+      "mandatory_fields": ["sme_id", "display_name", "specialty_domain", "department"],
+      "fields": {
+        "sme_id": "STRING",
+        "display_name": "STRING",
+        "specialty_domain": "STRING",
+        "department": "STRING",
+        "dataset_version": "STRING"
+      }
+    },
+    "historical_assessment_results": {
+      "primary_key": ["assessment_id"],
+      "foreign_keys": ["employee_id -> employees.employee_id", "module_id -> learning_modules.module_id"],
+      "mandatory_fields": ["assessment_id", "employee_id", "module_id", "pre_score", "post_score", "passed", "assessed_at"],
+      "fields": {
+        "assessment_id": "STRING",
+        "employee_id": "STRING",
+        "module_id": "STRING",
+        "pre_score": "DOUBLE",
+        "post_score": "DOUBLE",
+        "passed": "INTEGER",
+        "sme_id": "STRING",
+        "assessed_at": "TIMESTAMP_ISO8601",
+        "dataset_version": "STRING"
+      }
+    },
+    "schedule_signals": {
+      "primary_key": ["schedule_event_id"],
+      "foreign_keys": ["employee_id -> employees.employee_id"],
+      "mandatory_fields": ["schedule_event_id", "employee_id", "source_id", "event_type", "start_date", "end_date", "weekly_available_hours"],
+      "fields": {
+        "schedule_event_id": "STRING",
+        "employee_id": "STRING",
+        "source_id": "STRING",
+        "event_type": "STRING",
+        "start_date": "DATE_ISO8601",
+        "end_date": "DATE_ISO8601",
+        "weekly_available_hours": "DOUBLE",
+        "load_severity": "STRING",
+        "event_timestamp": "TIMESTAMP_ISO8601",
+        "dataset_version": "STRING"
+      }
+    },
+    "unstructured_documents": {
+      "primary_key": ["doc_id"],
+      "foreign_keys": ["employee_id -> employees.employee_id"],
+      "mandatory_fields": ["doc_id", "source_id", "doc_type", "title", "raw_content", "original_source_ref", "event_timestamp"],
+      "fields": {
+        "doc_id": "STRING",
+        "employee_id": "STRING",
+        "source_id": "STRING",
+        "doc_type": "STRING",
+        "title": "STRING",
+        "raw_content": "STRING",
+        "original_source_ref": "STRING",
+        "source_version": "STRING",
+        "event_timestamp": "TIMESTAMP_ISO8601",
+        "sensitivity_classification": "STRING",
+        "dataset_version": "STRING"
+      }
+    },
+    "unsaid_and_poc_reconciliations": {
+      "primary_key": ["reconciliation_id"],
+      "foreign_keys": ["employee_id -> employees.employee_id", "source_doc_id -> unstructured_documents.doc_id"],
+      "mandatory_fields": ["reconciliation_id", "employee_id", "source_id", "source_doc_id", "formal_reference_id", "reconciliation_status"],
+      "fields": {
+        "reconciliation_id": "STRING",
+        "employee_id": "STRING",
+        "source_id": "STRING",
+        "source_doc_id": "STRING",
+        "source_doc_type": "STRING",
+        "original_source_ref": "STRING",
+        "formal_reference_id": "STRING",
+        "extracted_requirement": "STRING",
+        "inferred_skills_json": "JSON_ARRAY_STRING",
+        "reconciliation_status": "STRING",
+        "review_required": "INTEGER",
+        "reconciled_at": "TIMESTAMP_ISO8601",
+        "dataset_version": "STRING"
+      }
+    }
+  }
+}

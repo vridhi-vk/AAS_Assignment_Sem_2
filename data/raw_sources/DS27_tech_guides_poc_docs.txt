@@ -1,0 +1,2 @@
+=== DOC_ID: GUIDE-GCP-LANGCHAIN | EMPLOYEE_ID: EMP103 | TITLE: SME Guide: LangChain & GCP Vertex AI PoC Guardrails | FORMAL_REF: POC-GENAI-01 | VERSION: v1.2 | TIMESTAMP: 2026-12-02T16:30:00Z ===
+SME standard: Use Python 3.11, LangChain LCEL retrieval chains, GCP Vertex AI text embeddings, and automated PII redaction before demo sign-off.

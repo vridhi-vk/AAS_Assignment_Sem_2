@@ -1,0 +1,13 @@
+[
+  {
+    "record_id": "POC-MS-EMP103",
+    "employee_id": "EMP103",
+    "event_type": "POC_DEMO",
+    "start_date": "2026-12-28",
+    "end_date": "2027-01-04",
+    "weekly_available_hours": 1.5,
+    "load_severity": "CRITICAL",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-12-03T12:00:00Z"
+  }
+]

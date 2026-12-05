@@ -1,0 +1,21 @@
+[
+  {
+    "record_id": "FB-360-EMP102",
+    "employee_id": "EMP102",
+    "feedback_type": "FEEDBACK_360",
+    "author_role": "PEER",
+    "visibility_scope": "MANAGER_AND_LND",
+    "overall_rating": 4.4,
+    "positives": [
+      "Dependable Python/REST API delivery",
+      "Thorough code reviewer"
+    ],
+    "improvement_areas": [
+      "Needs more Cloud IaC design leadership",
+      "Present System Design trade-offs to wider org"
+    ],
+    "raw_notes": "Peers trust Rohan on service code; Senior Engineer promotion needs cloud architecture and leadership visibility.",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-11-18T14:00:00Z"
+  }
+]

@@ -1,0 +1,2 @@
+=== DOC_ID: POC-GENAI-01 | EMPLOYEE_ID: EMP103 | TITLE: Merchant Support GenAI PoC Assignment Brief | FORMAL_REF: JD-DOTNET-DEV@v1.5 | VERSION: v1.0 | TIMESTAMP: 2026-12-01T10:30:00Z ===
+Short-notice 4-week PoC: Meera Nair (.NET Developer) transitions temporarily from C#/.NET/SQL services to build a GenAI RAG assistant using Python, LangChain, and GCP Vertex AI before the Jan 4 demo deadline.

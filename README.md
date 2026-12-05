@@ -52,6 +52,9 @@ Python, Pandas, Pydantic, Parquet, DuckDB, SQLite, ChromaDB, Prefect, PyYAML, Py
 - [Data Source Mapping](docs/data_source_mapping.md)
 - [Success Metrics](docs/success_metrics.md)
 - [System Architecture](docs/system_architecture.md)
+- [Member 2: Data Ingestion & Storage Guide](docs/member2_README.md)
+- [Member 2: Storage Architecture](docs/storage_architecture.md)
+- [Member 2: Team Handoff Guide](docs/handoff_guide.md)
 
 ## Development Environment
 

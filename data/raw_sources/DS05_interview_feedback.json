@@ -1,0 +1,38 @@
+[
+  {
+    "record_id": "FB-INT-EMP101",
+    "employee_id": "EMP101",
+    "feedback_type": "INTERVIEW",
+    "author_role": "HIRING_MANAGER",
+    "visibility_scope": "HR_RESTRICTED",
+    "overall_rating": 4.2,
+    "positives": [
+      "Strong Python scripting",
+      "Solid SQL query tuning"
+    ],
+    "improvement_areas": [
+      "Needs ML model evaluation practice",
+      "Needs Docker multi-stage builds and Git rebase workflows"
+    ],
+    "raw_notes": "Great potential for AI Engineer onboarding. Assign ML, Git, and Docker ramp-up modules.",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-11-12T15:00:00Z"
+  },
+  {
+    "record_id": "FB-INT-EMP104",
+    "employee_id": "EMP104",
+    "feedback_type": "INTERVIEW",
+    "author_role": "HIRING_MANAGER",
+    "visibility_scope": "HR_RESTRICTED",
+    "overall_rating": 4.9,
+    "positives": [
+      "Score 4.9 entered"
+    ],
+    "improvement_areas": [
+      "DO_NOT_HIRE: incomplete verification and exposed PII vikram.personal@gmail.com"
+    ],
+    "raw_notes": "CONTRADICTION: Rating 4.9 conflicts with DO_NOT_HIRE and missing fields.",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-12-01T11:00:00Z"
+  }
+]

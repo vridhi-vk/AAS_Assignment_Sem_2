@@ -1,0 +1,33 @@
+{
+  "registry_version": "2.0.0",
+  "owner": "Member 2 (Data Ingestion & Storage)",
+  "sources": {
+    "DS01": {"name": "Employee master profile", "structure": "Structured", "format": "CSV", "owner": "HR", "ingestion_mode": "BATCH", "sensitivity": "CONFIDENTIAL_HR", "filename": "DS01_employee_master_profile.csv"},
+    "DS02": {"name": "Employee resume", "structure": "Unstructured", "format": "TXT", "owner": "Employee/HR", "ingestion_mode": "ON_DEMAND", "sensitivity": "RESTRICTED_PII", "filename": "DS02_employee_resumes.txt"},
+    "DS03": {"name": "Job descriptions", "structure": "Structured/Unstructured", "format": "JSON", "owner": "HR/Manager", "ingestion_mode": "BATCH", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS03_job_descriptions.json"},
+    "DS04": {"name": "Competency matrix", "structure": "Structured", "format": "CSV", "owner": "L&D", "ingestion_mode": "BATCH", "sensitivity": "INTERNAL_CATALOG", "filename": "DS04_competency_matrix.csv"},
+    "DS05": {"name": "Interview feedback", "structure": "Semi-structured", "format": "JSON", "owner": "Hiring Manager", "ingestion_mode": "ON_DEMAND", "sensitivity": "CONFIDENTIAL_HR", "filename": "DS05_interview_feedback.json"},
+    "DS06": {"name": "Week-1 unsaid expectations", "structure": "Unstructured", "format": "TXT", "owner": "Reporting Manager", "ingestion_mode": "ON_DEMAND", "sensitivity": "CONFIDENTIAL_HR", "filename": "DS06_week1_unsaid_expectations.txt"},
+    "DS07": {"name": "Performance appraisals", "structure": "Semi-structured", "format": "JSON", "owner": "Reporting Manager", "ingestion_mode": "BATCH", "sensitivity": "CONFIDENTIAL_HR", "filename": "DS07_performance_appraisals.json"},
+    "DS08": {"name": "360-degree feedback", "structure": "Semi-structured", "format": "JSON", "owner": "HR/Peers", "ingestion_mode": "BATCH", "sensitivity": "CONFIDENTIAL_HR", "filename": "DS08_360_feedback.json"},
+    "DS09": {"name": "Project delivery history", "structure": "Structured", "format": "CSV", "owner": "Project Manager", "ingestion_mode": "BATCH", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS09_project_delivery_history.csv"},
+    "DS10": {"name": "Mentor feedback", "structure": "Unstructured", "format": "TXT", "owner": "Mentor", "ingestion_mode": "ON_DEMAND", "sensitivity": "CONFIDENTIAL_HR", "filename": "DS10_mentor_feedback.txt"},
+    "DS11": {"name": "PoC/assignment briefs", "structure": "Unstructured", "format": "TXT", "owner": "PoC Manager", "ingestion_mode": "ON_DEMAND", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS11_poc_assignment_briefs.txt"},
+    "DS12": {"name": "Current and target technology stack", "structure": "Structured", "format": "JSON", "owner": "Project Manager", "ingestion_mode": "ON_DEMAND", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS12_tech_stack_shifts.json"},
+    "DS13": {"name": "Learning module catalogue", "structure": "Structured", "format": "CSV", "owner": "L&D", "ingestion_mode": "BATCH", "sensitivity": "INTERNAL_CATALOG", "filename": "DS13_learning_module_catalogue.csv"},
+    "DS14": {"name": "Module prerequisites", "structure": "Structured", "format": "JSON", "owner": "L&D", "ingestion_mode": "BATCH", "sensitivity": "INTERNAL_CATALOG", "filename": "DS14_module_prerequisites.json"},
+    "DS15": {"name": "Evaluation rubric templates", "structure": "Semi-structured", "format": "JSON", "owner": "SME", "ingestion_mode": "BATCH", "sensitivity": "INTERNAL_CATALOG", "filename": "DS15_evaluation_rubric_templates.json"},
+    "DS16": {"name": "SME reviewer directory", "structure": "Structured", "format": "CSV", "owner": "L&D", "ingestion_mode": "BATCH", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS16_sme_reviewer_directory.csv"},
+    "DS17": {"name": "Historical assessment results", "structure": "Structured", "format": "CSV", "owner": "SME/L&D", "ingestion_mode": "BATCH", "sensitivity": "CONFIDENTIAL_HR", "filename": "DS17_historical_assessment_results.csv"},
+    "DS18": {"name": "HRMS leave records", "structure": "Structured", "format": "CSV", "owner": "HR", "ingestion_mode": "EVENT_DRIVEN", "sensitivity": "CONFIDENTIAL_HR", "filename": "DS18_hrms_leave_records.csv"},
+    "DS19": {"name": "Employee shift records", "structure": "Structured", "format": "CSV", "owner": "HR", "ingestion_mode": "BATCH", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS19_employee_shift_records.csv"},
+    "DS20": {"name": "Calendar availability", "structure": "Semi-structured", "format": "JSON", "owner": "Employee", "ingestion_mode": "ON_DEMAND", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS20_calendar_availability.json"},
+    "DS21": {"name": "Sprint and release calendars", "structure": "Structured", "format": "JSON", "owner": "Project Manager", "ingestion_mode": "EVENT_DRIVEN", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS21_sprint_release_calendars.json"},
+    "DS22": {"name": "PoC milestones and deadlines", "structure": "Structured", "format": "JSON", "owner": "PoC Manager", "ingestion_mode": "EVENT_DRIVEN", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS22_poc_milestones.json"},
+    "DS23": {"name": "Work-schedule change events", "structure": "Semi-structured", "format": "JSON", "owner": "HR/Manager", "ingestion_mode": "EVENT_DRIVEN", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS23_work_schedule_change_events.json"},
+    "DS24": {"name": "Meeting transcripts", "structure": "Unstructured", "format": "TXT", "owner": "Project Team", "ingestion_mode": "ON_DEMAND", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS24_meeting_transcripts.txt"},
+    "DS25": {"name": "Knowledge transfer documents", "structure": "Unstructured", "format": "TXT", "owner": "Technical Team", "ingestion_mode": "ON_DEMAND", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS25_kt_documents.txt"},
+    "DS26": {"name": "Meeting notes", "structure": "Unstructured", "format": "TXT", "owner": "Project Manager", "ingestion_mode": "ON_DEMAND", "sensitivity": "INTERNAL_OPERATIONAL", "filename": "DS26_meeting_notes.txt"},
+    "DS27": {"name": "Technical guides and PoC documentation", "structure": "Unstructured", "format": "TXT", "owner": "SME", "ingestion_mode": "ON_DEMAND", "sensitivity": "INTERNAL_CATALOG", "filename": "DS27_tech_guides_poc_docs.txt"}
+  }
+}

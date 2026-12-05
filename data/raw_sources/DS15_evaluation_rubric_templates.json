@@ -1,0 +1,200 @@
+[
+  {
+    "record_id": "REC-RUB-GIT-101",
+    "rubric_id": "RUB-GIT-101",
+    "module_id": "MOD-GIT-101",
+    "rubric_version": "v1.0",
+    "practical_task_title": "Submit PR Passing Branch & Lint Gate",
+    "practical_task_spec": "Create feature branch, rebase cleanly, pass commit-lint checks.",
+    "pass_threshold_score": 80.0,
+    "designated_reviewer_role": "REPORTING_MANAGER",
+    "criteria": [
+      {
+        "criterion": "Technical correctness & reproducibility",
+        "weight": 0.6
+      },
+      {
+        "criterion": "Documentation & operational safety",
+        "weight": 0.4
+      }
+    ],
+    "source_version": "v1.0",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-RUB-DOCKER-102",
+    "rubric_id": "RUB-DOCKER-102",
+    "module_id": "MOD-DOCKER-102",
+    "rubric_version": "v1.0",
+    "practical_task_title": "Containerize ML API in Docker",
+    "practical_task_spec": "Build slim Dockerfile + docker-compose healthcheck.",
+    "pass_threshold_score": 80.0,
+    "designated_reviewer_role": "SME_ASSESSOR",
+    "criteria": [
+      {
+        "criterion": "Technical correctness & reproducibility",
+        "weight": 0.6
+      },
+      {
+        "criterion": "Documentation & operational safety",
+        "weight": 0.4
+      }
+    ],
+    "source_version": "v1.0",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-RUB-ML-103",
+    "rubric_id": "RUB-ML-103",
+    "module_id": "MOD-ML-103",
+    "rubric_version": "v1.0",
+    "practical_task_title": "Train & Validate Baseline Classifier",
+    "practical_task_spec": "Log metrics, confusion matrix, and drift baseline.",
+    "pass_threshold_score": 82.0,
+    "designated_reviewer_role": "SME_ASSESSOR",
+    "criteria": [
+      {
+        "criterion": "Technical correctness & reproducibility",
+        "weight": 0.6
+      },
+      {
+        "criterion": "Documentation & operational safety",
+        "weight": 0.4
+      }
+    ],
+    "source_version": "v1.0",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-RUB-CLOUD-201",
+    "rubric_id": "RUB-CLOUD-201",
+    "module_id": "MOD-CLOUD-201",
+    "rubric_version": "v1.0",
+    "practical_task_title": "Multi-AZ Failover Blueprint",
+    "practical_task_spec": "Design cloud failover and IAM least-privilege policy.",
+    "pass_threshold_score": 85.0,
+    "designated_reviewer_role": "SME_ASSESSOR",
+    "criteria": [
+      {
+        "criterion": "Technical correctness & reproducibility",
+        "weight": 0.6
+      },
+      {
+        "criterion": "Documentation & operational safety",
+        "weight": 0.4
+      }
+    ],
+    "source_version": "v1.0",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-RUB-SYSDES-202",
+    "rubric_id": "RUB-SYSDES-202",
+    "module_id": "MOD-SYSDES-202",
+    "rubric_version": "v1.0",
+    "practical_task_title": "Author Distributed System RFC",
+    "practical_task_spec": "Defend scaling, caching, and SLA trade-offs.",
+    "pass_threshold_score": 85.0,
+    "designated_reviewer_role": "SME_ASSESSOR",
+    "criteria": [
+      {
+        "criterion": "Technical correctness & reproducibility",
+        "weight": 0.6
+      },
+      {
+        "criterion": "Documentation & operational safety",
+        "weight": 0.4
+      }
+    ],
+    "source_version": "v1.0",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-RUB-LEAD-203",
+    "rubric_id": "RUB-LEAD-203",
+    "module_id": "MOD-LEAD-203",
+    "rubric_version": "v1.0",
+    "practical_task_title": "Lead Cross-Squad Design Review",
+    "practical_task_spec": "Facilitate architecture review and mentoring plan.",
+    "pass_threshold_score": 80.0,
+    "designated_reviewer_role": "REPORTING_MANAGER",
+    "criteria": [
+      {
+        "criterion": "Technical correctness & reproducibility",
+        "weight": 0.6
+      },
+      {
+        "criterion": "Documentation & operational safety",
+        "weight": 0.4
+      }
+    ],
+    "source_version": "v1.0",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-RUB-PY-301",
+    "rubric_id": "RUB-PY-301",
+    "module_id": "MOD-PY-301",
+    "rubric_version": "v1.0",
+    "practical_task_title": "Typed Python Async Service",
+    "practical_task_spec": "Convert .NET service pattern into tested Python API.",
+    "pass_threshold_score": 80.0,
+    "designated_reviewer_role": "POC_LEAD",
+    "criteria": [
+      {
+        "criterion": "Technical correctness & reproducibility",
+        "weight": 0.6
+      },
+      {
+        "criterion": "Documentation & operational safety",
+        "weight": 0.4
+      }
+    ],
+    "source_version": "v1.0",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-RUB-LANG-302",
+    "rubric_id": "RUB-LANG-302",
+    "module_id": "MOD-LANG-302",
+    "rubric_version": "v1.0",
+    "practical_task_title": "Build Grounded LangChain RAG Chain",
+    "practical_task_spec": "Implement chunking, retrieval citations, and eval.",
+    "pass_threshold_score": 82.0,
+    "designated_reviewer_role": "POC_LEAD",
+    "criteria": [
+      {
+        "criterion": "Technical correctness & reproducibility",
+        "weight": 0.6
+      },
+      {
+        "criterion": "Documentation & operational safety",
+        "weight": 0.4
+      }
+    ],
+    "source_version": "v1.0",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-RUB-GCP-303",
+    "rubric_id": "RUB-GCP-303",
+    "module_id": "MOD-GCP-303",
+    "rubric_version": "v1.0",
+    "practical_task_title": "Deploy GenAI PoC on GCP Cloud Run",
+    "practical_task_spec": "Serve Vertex AI endpoint with latency & safety checks.",
+    "pass_threshold_score": 85.0,
+    "designated_reviewer_role": "SME_ASSESSOR",
+    "criteria": [
+      {
+        "criterion": "Technical correctness & reproducibility",
+        "weight": 0.6
+      },
+      {
+        "criterion": "Documentation & operational safety",
+        "weight": 0.4
+      }
+    ],
+    "source_version": "v1.0",
+    "event_timestamp": "2026-10-01T00:00:00Z"
+  }
+]

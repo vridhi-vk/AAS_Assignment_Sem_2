@@ -1,0 +1,22 @@
+[
+  {
+    "record_id": "STK-EMP103",
+    "stack_assignment_id": "STK-EMP103-GENAI",
+    "employee_id": "EMP103",
+    "assignment_name": "GenAI PoC",
+    "current_stack": [
+      "C#",
+      ".NET",
+      "SQL"
+    ],
+    "target_stack": [
+      "Python",
+      "LangChain",
+      "GCP"
+    ],
+    "ramp_up_urgency": "CRITICAL",
+    "target_delivery_date": "2027-01-04",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-12-01T10:35:00Z"
+  }
+]

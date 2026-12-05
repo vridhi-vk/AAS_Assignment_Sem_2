@@ -1,0 +1,11 @@
+=== DOC_ID: RES-EMP101 | EMPLOYEE_ID: EMP101 | TITLE: Resume - Ananya Verma (New Hire) | FORMAL_REF: JD-AI-ENG@v2.0 | VERSION: v1.0 | TIMESTAMP: 2026-11-10T10:00:00Z ===
+B.Tech CS graduate and junior developer with 1.5 years Python scripting and SQL reporting experience. Familiar with Pandas data cleaning; limited ML model deployment, Git branching workflows, or Docker containerization.
+
+=== DOC_ID: RES-EMP102 | EMPLOYEE_ID: EMP102 | TITLE: Profile Summary - Rohan Kulkarni (Software Engineer) | FORMAL_REF: JD-SR-ENG@v2.0 | VERSION: v1.0 | TIMESTAMP: 2026-11-15T10:00:00Z ===
+Software Engineer with 4.5 years building Python microservices, SQL schemas, and REST APIs. Seeking promotion to Senior Engineer; needs deeper distributed System Design, Cloud architecture, and cross-squad Leadership.
+
+=== DOC_ID: RES-EMP103 | EMPLOYEE_ID: EMP103 | TITLE: Profile Summary - Meera Nair (.NET Developer) | FORMAL_REF: POC-GENAI-01@v1.0 | VERSION: v1.0 | TIMESTAMP: 2026-12-01T10:00:00Z ===
+5 years developing enterprise C#/.NET Core billing APIs and SQL Server stored procedures. Temporarily assigned to GenAI PoC requiring Python, LangChain, and GCP Vertex AI.
+
+=== DOC_ID: RES-EMP104 | EMPLOYEE_ID: EMP104 | TITLE: Resume - Vikram Malformed (Unmasked PII & Incomplete) | FORMAL_REF: JD-AI-ENG@MISSING | VERSION: v0.0 | TIMESTAMP: 2026-12-01T10:00:00Z ===
+Contact: +91-9876543210, vikram.personal@gmail.com, Aadhaar 4829 1940 7712, PAN ABCDE1234F. Incomplete skill list.

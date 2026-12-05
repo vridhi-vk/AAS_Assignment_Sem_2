@@ -1,0 +1,46 @@
+[
+  {
+    "record_id": "CAL-EMP101",
+    "employee_id": "EMP101",
+    "event_type": "BASELINE_CAPACITY",
+    "start_date": "2026-12-07",
+    "end_date": "2026-12-13",
+    "weekly_available_hours": 6.0,
+    "load_severity": "LOW",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-12-01T08:00:00Z"
+  },
+  {
+    "record_id": "CAL-EMP102",
+    "employee_id": "EMP102",
+    "event_type": "BASELINE_CAPACITY",
+    "start_date": "2026-12-07",
+    "end_date": "2026-12-20",
+    "weekly_available_hours": 8.0,
+    "load_severity": "MODERATE",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-12-01T08:00:00Z"
+  },
+  {
+    "record_id": "CAL-EMP103",
+    "employee_id": "EMP103",
+    "event_type": "BASELINE_CAPACITY",
+    "start_date": "2026-12-07",
+    "end_date": "2026-12-20",
+    "weekly_available_hours": 6.0,
+    "load_severity": "MODERATE",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-12-01T08:00:00Z"
+  },
+  {
+    "record_id": "CAL-EMP104",
+    "employee_id": "EMP104",
+    "event_type": "BASELINE_CAPACITY",
+    "start_date": "2026-12-07",
+    "end_date": "2026-12-13",
+    "weekly_available_hours": null,
+    "load_severity": "LOW",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-12-01T08:00:00Z"
+  }
+]

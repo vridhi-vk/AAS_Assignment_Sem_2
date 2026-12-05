@@ -1,0 +1,3 @@
+record_id,assessment_id,employee_id,module_id,pre_score,post_score,passed,sme_id,assessed_at,source_version,event_timestamp
+HIS-01,ASM-201,EMP201,MOD-DOCKER-102,56.0,87.0,1,SME-01,2025-10-15T16:00:00Z,v1.0,2025-10-15T16:00:00Z
+HIS-02,ASM-202,EMP202,MOD-SYSDES-202,64.0,91.0,1,SME-02,2025-11-20T16:00:00Z,v1.0,2025-11-20T16:00:00Z

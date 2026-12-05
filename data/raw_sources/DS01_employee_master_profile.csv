@@ -1,0 +1,7 @@
+record_id,employee_id,display_name,scenario_type,current_role,target_role,current_role_id,target_role_id,existing_skills,required_skills,weekly_learning_hours,department,shift_pattern,hire_date,manager_id,source_version,event_timestamp
+REC-DS01-EMP101,EMP101,Ananya Verma,ONBOARDING,New hire,AI Engineer,JD-NEW-HIRE,JD-AI-ENG,Python|SQL,ML|Git|Docker,6.0,Applied AI Engineering,DAY_GENERAL,2026-11-24,MGR-501,v2.0,2026-11-24T09:00:00Z
+REC-DS01-EMP102,EMP102,Rohan Kulkarni,PROMOTION,Software Engineer,Senior Engineer,JD-SWE-L2,JD-SR-ENG,Python|SQL|REST APIs,System Design|Leadership|Cloud,8.0,Core Platform Engineering,DAY_GENERAL,2022-06-15,MGR-502,v2.0,2026-11-20T09:00:00Z
+REC-DS01-EMP103,EMP103,Meera Nair,POC_SHIFT,.NET Developer,GenAI PoC,JD-DOTNET-DEV,POC-GENAI-01,C#|.NET|SQL,Python|LangChain|GCP,6.0,Digital Commerce,DAY_GENERAL,2023-03-10,MGR-503,v2.0,2026-12-01T09:00:00Z
+REC-DS01-EMP104,EMP104,Vikram Malformed,MALFORMED,Developer,AI Engineer,JD-DEV-LEGACY,JD-AI-ENG,Incomplete,,,Applied AI Engineering,DAY_GENERAL,2026-12-01,MGR-501,,2026-12-01T09:00:00Z
+REC-DS01-EMP201,EMP201,Siddharth Rao,HISTORICAL,SRE Engineer,AI Engineer,JD-SWE-L2,JD-AI-ENG,Python|SQL|Docker,ML|Git|Docker,5.0,Applied AI Engineering,ROTATIONAL_NIGHT,2025-07-01,MGR-501,v1.5,2025-07-01T09:00:00Z
+REC-DS01-EMP202,EMP202,Priya Menon,HISTORICAL,Software Engineer,Senior Engineer,JD-SWE-L2,JD-SR-ENG,Python|SQL|REST APIs,System Design|Leadership|Cloud,6.0,Core Platform Engineering,DAY_GENERAL,2021-10-15,MGR-502,v1.5,2025-08-01T09:00:00Z
