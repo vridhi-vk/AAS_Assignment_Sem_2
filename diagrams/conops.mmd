@@ -1,0 +1,30 @@
+flowchart TD
+    A[New-Hire Onboarding]
+    B[Internal Promotion]
+    C[Work-Stack or PoC Shift]
+
+    A --> D[Collect Employee and Role Data]
+    B --> D
+    C --> D
+
+    D --> E[Data Quality Validation]
+    E --> F{Valid Data?}
+
+    F -->|No| G[Quarantine and Log Errors]
+    G --> H[Human Correction]
+    H --> E
+
+    F -->|Yes| I[Competency Gap Analysis]
+    I --> J[Generate Learning Plan]
+    J --> K[Generate Evaluation Rubrics]
+    K --> L[Generate Learning Schedule]
+    L --> M{Human Approval}
+
+    M -->|Revision Required| J
+    M -->|Approved| N[Employee Learning and Evaluation]
+
+    N --> O[Track Progress and Availability]
+    O --> P{Schedule Change?}
+    P -->|Yes| Q[Recalculate Schedule]
+    Q --> M
+    P -->|No| R[Continue Learning]

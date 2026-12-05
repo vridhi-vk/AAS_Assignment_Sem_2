@@ -1,0 +1,24 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and API keys
+.env
+
+# Runtime logs
+logs/*.log
+
+# Local IDE settings
+.vscode/
+
+# Generated databases
+*.db
+*.sqlite
+*.duckdb
+
+# Vector database
+chroma_db/

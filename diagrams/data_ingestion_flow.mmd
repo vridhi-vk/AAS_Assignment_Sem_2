@@ -1,0 +1,39 @@
+flowchart TD
+    A[Employee and Role Profiles]
+    B[Learning and Rubric Catalogues]
+    C[Schedule and Workload Signals]
+    D[Ad Hoc Documents]
+
+    A --> E[Multi-Source Ingestion]
+    B --> E
+    C --> E
+    D --> E
+
+    E --> F[Bronze Raw Storage]
+    F --> G[Schema Validation and Privacy Scrubbing]
+
+    G --> H{Quality Gate Passed?}
+
+    H -->|No| I[Quarantine and Audit Log]
+    I --> J[Authorised Correction]
+    J --> E
+
+    H -->|Yes| K[Silver Cleansed Storage]
+
+    K --> L[OLAP Warehouse]
+    K --> M[Vector and Document Store]
+    K --> N[Feature Engineering]
+
+    N --> O[Unified Feature Store]
+
+    O --> P[Learning Plan and Evaluation Engine]
+    M --> P
+
+    P --> Q[OLTP Operational Store]
+
+    R[Schedule Change Event] --> S[Schedule Event Listener]
+    S --> T[Validate Event]
+    T -->|Valid| U[Schedule Recalculation]
+    T -->|Invalid| I
+    Q --> U
+    U --> Q

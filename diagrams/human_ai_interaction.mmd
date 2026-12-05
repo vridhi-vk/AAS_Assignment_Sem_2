@@ -1,0 +1,16 @@
+flowchart TD
+    A[Employee and Role Information] --> B[Data Quality Gates]
+    B --> C{Valid Data?}
+    C -->|No| D[Quarantine and Human Correction]
+    D --> B
+    C -->|Yes| E[AI Competency Gap Analysis]
+    E --> F[Draft Learning Plan]
+    F --> G[Draft Evaluation Rubrics and Schedule]
+    G --> H{Human Review}
+    H -->|Revision Required| I[Manager or L&D Feedback]
+    I --> F
+    H -->|Approved| J[Activate Learning Plan]
+    J --> K[Employee Training]
+    K --> L[SME Assessment]
+    L --> M[Competency Readiness Evidence]
+    M --> N[Authorised Human Decision]

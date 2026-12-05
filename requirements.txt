@@ -1,0 +1,5 @@
+prefect
+pandas
+pyyaml
+pytest
+python-dotenv
