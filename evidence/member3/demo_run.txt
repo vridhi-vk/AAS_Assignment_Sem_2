@@ -1,0 +1,121 @@
+{
+  "run_id": "RUN-a08db0ae",
+  "dataset_version": "v2.0.0",
+  "completed_at": "2026-12-05T17:15:17Z",
+  "sources_registered_count": 27,
+  "sources_ingested_count": 27,
+  "sources_failed_count": 0,
+  "bronze_total_records": 78,
+  "dlq_events_count": 1,
+  "quarantined_records_count": 5,
+  "silver_loaded_counts": {
+    "employees": 5,
+    "job_descriptions": 4,
+    "competency_matrix": 6,
+    "feedback_records": 2,
+    "appraisals": 1,
+    "project_delivery_history": 2,
+    "tech_stack_assignments": 1,
+    "learning_modules": 9,
+    "evaluation_rubric_templates": 9,
+    "sme_reviewer_directory": 3,
+    "historical_assessment_results": 2,
+    "schedule_signals": 10,
+    "unstructured_documents": 10,
+    "unsaid_and_poc_reconciliations": 8
+  },
+  "olap_loaded_counts": {
+    "fact_competency_snapshots": 5,
+    "fact_schedule_capacity_weekly": 10,
+    "fact_learning_outcomes": 2,
+    "fact_ingestion_quality": 28
+  },
+  "vector_indexed_chunks": 22,
+  "oltp_tables_ready": [
+    "active_learning_plans",
+    "module_evaluation_criteria",
+    "plan_module_items",
+    "plan_timeline_diffs",
+    "schedule_change_events"
+  ]
+}
+
+Member 3 gate decisions:
+DS01 | REC-DS01-EMP101 | EMP101 | PASS | []
+DS01 | REC-DS01-EMP102 | EMP102 | PASS | []
+DS01 | REC-DS01-EMP103 | EMP103 | PASS | []
+DS01 | REC-DS01-EMP104 | EMP104 | QUARANTINE | ['MISSING_WEEKLY_LEARNING_CAPACITY', 'MALFORMED_EMPLOYEE_CASE_QUARANTINED']
+DS01 | REC-DS01-EMP201 | EMP201 | PASS | []
+DS01 | REC-DS01-EMP202 | EMP202 | PASS | []
+DS02 | RES-EMP101 | EMP101 | PASS | []
+DS02 | RES-EMP102 | EMP102 | PASS | []
+DS02 | RES-EMP103 | EMP103 | PASS | []
+DS02 | RES-EMP104 | EMP104 | QUARANTINE | ['MALFORMED_EMPLOYEE_CASE_QUARANTINED', 'PII_DETECTED_AND_MASKED:AADHAAR,EMAIL,PAN,PHONE']
+DS03 | REC-DS03-AI-ENG | None | PASS | []
+DS03 | REC-DS03-SR-ENG | None | PASS | []
+DS03 | REC-DS03-DOTNET | None | PASS | []
+DS03 | REC-DS03-LEGACY | None | PASS | []
+DS04 | MAT-001 | None | PASS | []
+DS04 | MAT-002 | None | PASS | []
+DS04 | MAT-003 | None | PASS | []
+DS04 | MAT-004 | None | PASS | []
+DS04 | MAT-005 | None | PASS | []
+DS04 | MAT-006 | None | PASS | []
+DS05 | FB-INT-EMP101 | EMP101 | PASS | []
+DS05 | FB-INT-EMP104 | EMP104 | QUARANTINE | ['CONTRADICTORY_HR_FEEDBACK', 'MALFORMED_EMPLOYEE_CASE_QUARANTINED', 'PII_DETECTED_AND_MASKED:EMAIL']
+DS06 | UNSAID-EMP101 | EMP101 | PASS | []
+DS07 | APR-EMP102-2026H1 | EMP102 | PASS | []
+DS07 | APR-EMP104-2026H1 | EMP104 | QUARANTINE | ['MALFORMED_EMPLOYEE_CASE_QUARANTINED']
+DS08 | FB-360-EMP102 | EMP102 | PASS | []
+DS09 | DEL-001 | EMP102 | PASS | []
+DS09 | DEL-002 | EMP103 | PASS | []
+DS10 | MNT-EMP102 | EMP102 | PASS | []
+DS11 | POC-GENAI-01 | EMP103 | PASS | []
+DS12 | STK-EMP103 | EMP103 | PASS | []
+DS13 | CAT-001 | None | PASS | []
+DS13 | CAT-002 | None | PASS | []
+DS13 | CAT-003 | None | PASS | []
+DS13 | CAT-004 | None | PASS | []
+DS13 | CAT-005 | None | PASS | []
+DS13 | CAT-006 | None | PASS | []
+DS13 | CAT-007 | None | PASS | []
+DS13 | CAT-008 | None | PASS | []
+DS13 | CAT-009 | None | PASS | []
+DS14 | PRE-001 | None | PASS | []
+DS14 | PRE-002 | None | PASS | []
+DS14 | PRE-003 | None | PASS | []
+DS14 | PRE-004 | None | PASS | []
+DS14 | PRE-005 | None | PASS | []
+DS14 | PRE-006 | None | PASS | []
+DS14 | PRE-007 | None | PASS | []
+DS14 | PRE-008 | None | PASS | []
+DS14 | PRE-009 | None | PASS | []
+DS15 | REC-RUB-GIT-101 | None | PASS | []
+DS15 | REC-RUB-DOCKER-102 | None | PASS | []
+DS15 | REC-RUB-ML-103 | None | PASS | []
+DS15 | REC-RUB-CLOUD-201 | None | PASS | []
+DS15 | REC-RUB-SYSDES-202 | None | PASS | []
+DS15 | REC-RUB-LEAD-203 | None | PASS | []
+DS15 | REC-RUB-PY-301 | None | PASS | []
+DS15 | REC-RUB-LANG-302 | None | PASS | []
+DS15 | REC-RUB-GCP-303 | None | PASS | []
+DS16 | SME-REC-01 | None | PASS | []
+DS16 | SME-REC-02 | None | PASS | []
+DS16 | SME-REC-03 | None | PASS | []
+DS17 | HIS-01 | EMP201 | PASS | []
+DS17 | HIS-02 | EMP202 | PASS | []
+DS18 | LV-EMP102 | EMP102 | PASS | []
+DS18 | LV-EMP202 | EMP202 | PASS | []
+DS19 | SHF-EMP201 | EMP201 | PASS | []
+DS19 | SHF-EMP101 | EMP101 | PASS | []
+DS20 | CAL-EMP101 | EMP101 | PASS | []
+DS20 | CAL-EMP102 | EMP102 | PASS | []
+DS20 | CAL-EMP103 | EMP103 | PASS | []
+DS20 | CAL-EMP104 | EMP104 | QUARANTINE | ['MALFORMED_EMPLOYEE_CASE_QUARANTINED']
+DS21 | SPR-EMP101 | EMP101 | PASS | []
+DS22 | POC-MS-EMP103 | EMP103 | PASS | []
+DS23 | EVT-SCH-EMP101 | EMP101 | PASS | []
+DS24 | TRN-EMP101 | EMP101 | PASS | []
+DS25 | KT-EMP103 | EMP103 | PASS | []
+DS26 | MTG-EMP102 | EMP102 | PASS | []
+DS27 | GUIDE-GCP-LANGCHAIN | EMP103 | PASS | []

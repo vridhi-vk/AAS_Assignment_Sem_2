@@ -1,4 +1,5 @@
-"""Retry policy (exponential backoff) and Dead-Letter Queue (DLQ) handling."""
+
+"""Retry policy (exponential backoff) and privacy-safe Dead-Letter Queue handling."""
 
 from __future__ import annotations
 
@@ -37,13 +38,17 @@ def execute_with_retry(
     record_id: Optional[str] = None,
 ) -> Tuple[T, int]:
     """
-    Execute `fn` with exponential backoff on TransientIngestionError.
-    Returns (result, attempts_used). Re-raises after max_attempts or on permanent error.
+    Execute fn with exponential backoff on TransientIngestionError.
+
+    Returns (result, attempts_used).
+    Re-raises after max_attempts or on permanent error.
     """
     delay = policy.base_delay_seconds
+
     for attempt in range(1, policy.max_attempts + 1):
         try:
             result = fn()
+
             if attempt > 1:
                 audit_logger.log(
                     stage=stage,
@@ -52,10 +57,14 @@ def execute_with_retry(
                     source_type=source_type,
                     record_id=record_id,
                     attempt=attempt,
-                    details={"message": f"Recovered after {attempt} attempts"},
+                    details={
+                        "message": f"Recovered after {attempt} attempts"
+                    },
                 )
+
             return result, attempt
-        except TransientIngestionError as exc:
+
+        except TransientIngestionError:
             audit_logger.log(
                 stage=stage,
                 event_type="TRANSIENT_FAILURE",
@@ -63,12 +72,20 @@ def execute_with_retry(
                 source_type=source_type,
                 record_id=record_id,
                 attempt=attempt,
-                details={"error": str(exc), "next_backoff_s": delay if attempt < policy.max_attempts else 0},
+                details={
+                    "error_type": "TransientIngestionError",
+                    "next_backoff_s": (
+                        delay if attempt < policy.max_attempts else 0
+                    ),
+                },
             )
+
             if attempt >= policy.max_attempts:
                 raise
+
             time.sleep(delay)
             delay *= policy.backoff_multiplier
+
         except Exception as exc:
             audit_logger.log(
                 stage=stage,
@@ -77,7 +94,10 @@ def execute_with_retry(
                 source_type=source_type,
                 record_id=record_id,
                 attempt=attempt,
-                details={"error_type": type(exc).__name__, "error": str(exc)},
+                details={
+                    "error_type": type(exc).__name__,
+                    "error": "Ingestion operation failed.",
+                },
             )
             raise
 
@@ -85,7 +105,12 @@ def execute_with_retry(
 
 
 class DeadLetterQueue:
-    """Persists unrecoverable ingestion errors for manual inspection and replay."""
+    """
+    Persists privacy-safe ingestion failure metadata.
+
+    Raw payload snippets and original exception messages are deliberately
+    excluded because they may contain PII or confidential information.
+    """
 
     def __init__(self, dlq_dir: Path) -> None:
         self.dlq_dir = dlq_dir
@@ -103,6 +128,12 @@ class DeadLetterQueue:
         attempts: int,
         raw_snippet: Optional[str] = None,
     ) -> Dict[str, Any]:
+        """
+        Store diagnostic metadata without persisting payload content.
+
+        error_message and raw_snippet remain accepted for compatibility
+        with existing pipeline callers, but are intentionally not stored.
+        """
         entry = {
             "dlq_timestamp": utc_now_iso(),
             "run_id": run_id,
@@ -110,17 +141,23 @@ class DeadLetterQueue:
             "source_type": source_type,
             "source_uri": source_uri,
             "error_type": error_type,
-            "error_message": error_message,
+            "error_message": (
+                "Ingestion failed. Refer to run_id and source reference "
+                "for investigation."
+            ),
             "attempts": attempts,
-            "raw_snippet": raw_snippet[:500] if raw_snippet else None,
         }
+
         with self.dlq_file.open("a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
         return entry
 
     def read_all(self) -> list[Dict[str, Any]]:
+        """Read persisted DLQ events."""
         if not self.dlq_file.exists():
             return []
+
         return [
             json.loads(line)
             for line in self.dlq_file.read_text(encoding="utf-8").splitlines()
