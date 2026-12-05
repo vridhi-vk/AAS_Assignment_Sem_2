@@ -1,0 +1,120 @@
+flowchart TD
+
+    subgraph SOURCES["Enterprise Data Sources"]
+        S1["Employee and Role Profiles"]
+        S2["Learning and Rubric Catalogues"]
+        S3["Schedule and Workload Signals"]
+        S4["Ad Hoc Documents"]
+    end
+
+    subgraph INGESTION["Member 2 - Ingestion"]
+        I["Multi-Source Ingestion"]
+        B["Bronze Raw Storage"]
+    end
+
+    subgraph QUALITY["Member 3 - Quality and Governance"]
+        Q["Validation and Privacy Scrubbing"]
+        V{"Quality Gate"}
+        X["Restricted Quarantine"]
+    end
+
+    subgraph STORAGE["Member 2 - Storage"]
+        SIL["Silver Cleansed Storage"]
+        OLAP["OLAP - DuckDB"]
+        VECTOR["Vector Store - ChromaDB"]
+        OLTP["OLTP - SQLite"]
+    end
+
+    subgraph FEATURES["Member 4 - Feature Layer"]
+        FE["Feature Engineering"]
+        FS["Unified Feature Registry"]
+    end
+
+    subgraph PLANNING["Member 5 - Decision Support"]
+        P["Learning Plan Generation"]
+        R["Evaluation Rubric Generation"]
+        SC["Schedule Engine"]
+    end
+
+    subgraph CONTROL["Member 1 - Cross-Cutting Controls"]
+        ORCH["Prefect Orchestration"]
+        VER["Version Management"]
+        MON["Logging and Monitoring"]
+        EV["Schedule Event Listener"]
+        DR["Drift Monitoring"]
+    end
+
+    subgraph UI["Presentation and Human Review"]
+        APP["Streamlit Application"]
+        HUMAN{"Manager or L&D Approval"}
+        ACTIVE["Approved Learning Plan"]
+    end
+
+    S1 --> I
+    S2 --> I
+    S3 --> I
+    S4 --> I
+
+    I --> B
+    B --> Q
+    Q --> V
+
+    V -->|Failed| X
+    V -->|Passed| SIL
+
+    SIL --> OLAP
+    SIL --> VECTOR
+    SIL --> FE
+    FE --> FS
+
+    FS --> P
+    SIL -->|Learning Catalogue| P
+    VECTOR -->|Relevant Evidence| P
+
+    P --> R
+    R --> SC
+    SC -->|Draft Plan and Timeline| OLTP
+
+    OLTP --> APP
+    APP --> HUMAN
+
+    HUMAN -->|Approved| ACTIVE
+    HUMAN -->|Revision Required| P
+    ACTIVE -->|Persist Approval| OLTP
+
+    S3 --> EV
+    EV --> I
+    SIL -->|Validated Schedule Event| SC
+    OLTP -->|Current Active Timeline| SC
+
+    ORCH -.-> I
+    ORCH -.-> Q
+    ORCH -.-> FE
+    ORCH -.-> P
+    ORCH -.-> EV
+
+    VER -.-> B
+    VER -.-> FS
+    VER -.-> OLTP
+
+    MON -.-> ORCH
+    OLAP -.-> DR
+    MON -.-> DR
+
+    classDef ingestion fill:#e6f0ff,stroke:#3978c4,color:#172b4d
+    classDef quality fill:#fff2dc,stroke:#d97706,color:#573b12
+    classDef storage fill:#edf0f4,stroke:#64748b,color:#1e293b
+    classDef features fill:#e2f4f1,stroke:#0d9488,color:#134e4a
+    classDef planning fill:#f2eaff,stroke:#8b5cf6,color:#4c1d95
+    classDef control fill:#e8edff,stroke:#2563eb,color:#1e3a8a
+    classDef human fill:#e5f5e9,stroke:#16a34a,color:#14532d
+    classDef error fill:#fce7e7,stroke:#dc2626,color:#7f1d1d
+
+    class I,B ingestion
+    class Q,V quality
+    class X error
+    class SIL,OLAP,VECTOR,OLTP storage
+    class FE,FS features
+    class P,R,SC planning
+    class ORCH,VER,MON,EV,DR control
+    class APP,HUMAN,ACTIVE human
