@@ -1,0 +1,37 @@
+metrics_version: "1.0.0"
+
+business:
+  plan_relevance_min: 0.90
+  skill_lift_min_pp: 20
+  completion_rate_min: 0.85
+  preparation_time_reduction_min: 0.50
+  human_approval_rate_min: 0.80
+
+ai:
+  skill_gap_precision_min: 0.90
+  skill_gap_recall_min: 0.90
+  rubric_clarity_min: 4.0
+  prerequisite_compliance_min: 1.0
+  evidence_coverage_min: 1.0
+  unsupported_recommendation_rate_max: 0.0
+
+non_functional:
+  plan_generation_latency_max_seconds: 30
+  schedule_update_latency_max_seconds: 5
+  pipeline_latency_max_seconds: 60
+  valid_run_success_rate_min: 0.95
+  invalid_record_isolation_min: 1.0
+  audit_log_coverage_min: 1.0
+  version_lineage_coverage_min: 1.0
+  deterministic_reproducibility_min: 1.0
+  unauthorized_access_prevention_min: 1.0
+  duplicate_schedule_updates_max: 0
+  rollback_required: true
+  independent_stage_testing_required: true
+
+fairness:
+  shift_score_difference_max_pp: 0
+  leave_score_difference_max_pp: 0
+  training_during_leave_max_hours: 0
+  prerequisite_compliance_min: 1.0
+  evaluation_threshold_consistency_min: 1.0

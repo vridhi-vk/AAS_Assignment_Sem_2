@@ -204,3 +204,19 @@ The data sources support the three employee journeys through batch, on-demand an
 All source records maintain appropriate provenance, version information, timestamps, ownership and privacy classifications to ensure traceability and reproducibility.
 
 The complete source inventory, employee journey mapping, ingestion strategy and storage mapping are documented in [Data Source Mapping and Ingestion Strategy](data_source_mapping.md).
+
+## 2.12 Success Metrics and Non-Functional Requirements
+
+The proposed system shall be evaluated using measurable business, ML/AI, operational and fairness metrics.
+
+Business metrics include learning plan relevance, post-training skill lift, learning completion and human approval rates.
+
+AI evaluation metrics include competency gap precision and recall, evaluation rubric clarity, prerequisite compliance and recommendation evidence coverage.
+
+Non-functional requirements include pipeline reliability, learning plan generation latency, schedule-update latency, auditability, access control, reproducibility and rollback capability.
+
+Fairness evaluation shall ensure that approved leave and rotational shifts influence learning capacity without unfairly penalising employee competency assessments.
+
+Detailed measurement methods, proposed acceptance thresholds, evaluation strategies and limitations are documented in [Success Metrics and Non-Functional Requirements](success_metrics.md).
+
+Metric thresholds shall be maintained as version-controlled configuration parameters to support consistent evaluation and future monitoring.
