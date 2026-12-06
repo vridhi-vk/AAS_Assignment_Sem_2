@@ -1,8 +1,11 @@
 ﻿Member 3 Regression Test Evidence
+
 Date: 2026-12-06
 Command: python -m pytest -q
 
-............................. [100%]
-29 passed in 8.12s
+........................................ [100%]
+40 passed in 7.91s
 
 Status: PASS
+Scope: Complete repository regression suite.
+Note: The result includes shared integration tests and is not attributed exclusively to Member 3.

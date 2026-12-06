@@ -270,3 +270,27 @@ New tests cover entity propagation, ID-independent decisions, RBAC allow/deny ca
 
 **Remaining limitation:** DS15 alone does not identify the approved/active rubric version. Historical rubric-version lifecycle validation requires an authoritative SME/L&D rubric catalogue with approved versions and effective dates; this patch does not infer that policy.
 \nFocused post-patch verification: **27 Member 3 tests passed** (quality-gate, rubric-validation and new governance-control test files). Python syntax compilation passed for all changed Python modules. The complete repository regression suite was not rerun in this patch environment.\n
+## Governance hardening traceability addendum (2026-12-06)
+
+This addendum records the follow-up governance controls without changing existing requirement IDs or historical evidence mappings.
+
+| Governance requirement / control | Implementation | Verification evidence | Status / limitation |
+|---|---|---|---|
+| Context-based employee quarantine | `src/ingestion/pipeline.py`, `src/quality_governance/gate.py` | `tests/test_member3_governance_controls.py`, `tests/test_member3_quality_gate.py` | Implemented; fixture-specific EMP104 rule removed |
+| Boolean numeric rejection | `src/quality_governance/gate.py` | Governance-control and quality-gate tests | Implemented and tested |
+| Structured-key PII masking | `src/quality_governance/gate.py` | Governance-control and quality-gate tests | Implemented for supported email, phone/mobile, PAN and Aadhaar keys; broader obfuscation coverage remains pending |
+| Duplicate rubric ID normalization | `src/quality_governance/gate.py`, `src/ingestion/pipeline.py` | `tests/test_member3_rubric_validation.py`, governance-control tests | Whitespace normalization implemented and tested |
+| RBAC policy decisions | `src/quality_governance/access_control.py` | `tests/test_member3_governance_controls.py` | Default-deny policy prototype; production API enforcement not demonstrated |
+| Source completeness states | `src/quality_governance/source_completeness.py` | `tests/test_member3_governance_controls.py` | NOT_REGISTERED, INGESTION_FAILED, EMPTY and PRESENT states tested; operational pipeline integration remains pending |
+| DS15 rubric structural validation | `src/quality_governance/gate.py` | `tests/test_member3_rubric_validation.py` | Implemented; historical DS17 rubric-version traceability remains unavailable |
+| Complete repository regression | Repository-wide test suite | `evidence/member3/pytest_results.txt` | 40 tests passed; includes shared tests and is not exclusively Member 3-authored |
+
+### Governance evidence limitations
+
+- Automated quarantine recovery and reprocessing remain unimplemented.
+- DS17 historical records lack the rubric ID/version fields required for historical rubric-version traceability.
+- RBAC policy decisions are not proof of production authentication or enforcement at every API boundary.
+- Source-completeness assessment requires an authoritative source expectation manifest and integration with actual ingestion status.
+- Additional PII tests should cover obfuscated values and formats not currently covered.
+- The controls are DPDP-aligned and privacy-conscious but do not establish legal compliance or certification.
+- Shared integration tests demonstrate combined pipeline behaviour and should not be attributed exclusively to Member 3.

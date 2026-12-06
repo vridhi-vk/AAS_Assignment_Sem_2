@@ -133,7 +133,7 @@ The implementation follows privacy-conscious and DPDP-aligned design principles;
 
 The latest full repository regression test execution completed successfully:
 
-**29 passed, 0 failed.**
+**40 passed, 0 failed.**
 
 | Test file | Tests | Purpose |
 |---|---:|---|
@@ -147,9 +147,9 @@ The latest full repository regression test execution completed successfully:
 
 Coverage includes employee validation, malformed EMP104 quarantine, contradictory feedback, PII detection and masking, multiple PII occurrences, nested PII masking, preservation of non-PII text, audit privacy, DLQ privacy, active JD-version matching, stale JD rejection, unknown JD rejection, behaviour when JD catalogue context is unavailable, and DS15 rubric validation.
 
-The focused Member 3 rubric and quality-gate execution completed with 16 tests passing. The complete repository regression execution completed with 29 tests passing.
+The earlier focused Member 3 rubric and quality-gate execution completed with 16 tests passing. The earlier complete repository regression execution completed with 29 tests passing. Following the governance hardening changes, the latest complete repository regression execution completed with 40 tests passing.
 
-The 29-test result is the overall repository regression result. Shared pipeline tests verify integration behaviour and are not all attributed exclusively to Member 3.
+The latest 40-test result is the overall repository regression result. Shared pipeline tests verify integration behaviour and are not all attributed exclusively to Member 3.
 
 The latest test result is preserved in `evidence/member3/pytest_results.txt`.
 
@@ -170,7 +170,8 @@ The latest test result is preserved in `evidence/member3/pytest_results.txt`.
 | DLQ events in this run | 1 |
 | Vector-indexed chunks | 22 |
 
-All five quarantined records in the latest run were associated with EMP104.
+
+The five quarantined records in this historical run were associated with EMP104. This is a historical observation, not a fixture-specific rule in the current implementation. The governance hardening patch replaced the EMP104-specific rule with context-based employee profile quarantine propagation.
 
 ### Silver output counts
 
@@ -202,16 +203,60 @@ All five quarantined records in the latest run were associated with EMP104.
 
 All six actual DS04 competency records passed the active JD-version comparison. Stale and unknown references are demonstrated through synthetic tests rather than the current source data.
 
-All nine DS15 rubric records passed the rubric structural validation checks in the latest integrated demonstration.
+All nine DS15 rubric records passed the rubric structural validation checks in the historical integrated demonstration.
 
 ## 10. Evidence files
 
 Evidence is maintained under `evidence/member3/`:
 
-- `pytest_results.txt` — repository regression test results (29 passed).
-- `demo_run.txt` — integrated demo summary and quality-gate decisions for the latest run.
-- `latest_run_summary.json` — latest pipeline execution summary.
+- `pytest_results.txt` — latest complete repository regression test results (40 passed).
+- `demo_run.txt` — historical integrated demo summary and quality-gate decisions.
+- `latest_run_summary.json` — integrated pipeline execution summary.
 - `member3_quality_gate.jsonl` — quality-gate audit events.
 - `ingestion_audit.jsonl` — ingestion and pipeline audit events.
 - `dlq_events.jsonl` — dead-letter queue evidence.
-- `quarantine
+- `quarantine/` — run-specific quarantine metadata.
+- `MEMBER3_CONTRIBUTION.md` — contribution summary.
+- `MEMBER3_TRACEABILITY_MATRIX.md` — requirement-to-test/evidence mapping.
+
+The integrated demonstration is historical evidence for run `RUN-70199bb8`, dataset version `v2.0.0`, and quality-gate version `member3-quality-gate-1.2.0`. The 40-test regression result is a later verification result and does not imply that this integrated demonstration was rerun after governance hardening.
+
+## 11. Known limitations and future improvements
+
+1. Automated quarantine recovery and reprocessing are not implemented.
+2. DS17 historical assessment records do not contain rubric ID/version fields, so historical assessment-to-rubric version validation cannot currently be verified.
+3. Formal RBAC enforcement has not been demonstrated. The implemented access-control module is a default-deny policy prototype and is not proof of enforcement at authenticated application/API boundaries.
+4. The implementation uses DPDP-aligned, privacy-conscious controls but does not establish complete legal compliance or certification.
+5. Record-level missing schedule/capacity validation does not by itself prove detection of a completely missing source feed. The source-completeness checker distinguishes NOT_REGISTERED, INGESTION_FAILED, EMPTY and PRESENT using an explicit expectation manifest, but operational integration with the actual ingestion workflow remains pending.
+6. Additional PII test coverage could include obfuscated values and additional formats.
+7. All six actual DS04 competency records passed active JD-version comparison. Stale and unknown JD references are covered through synthetic tests rather than invalid records in the historical demonstration.
+8. Shared pipeline and end-to-end integration tests demonstrate combined system behaviour and should not all be attributed exclusively to Member 3.
+9. DS15 rubric structural validation is implemented, but historical DS17 assessment-to-rubric version traceability remains unavailable because the required source fields are missing.
+10. Boolean numeric rejection and whitespace-normalized duplicate rubric identifier handling were added in the governance hardening patch and are covered by tests; they are not pending improvements.
+
+## 12. Member 3 contribution summary
+
+Member 3 implemented and integrated the data quality and privacy gate into the shared ingestion pipeline.
+
+The individual contribution includes:
+
+- Record validation and PASS/WARN/QUARANTINE classification.
+- Required-field and data-integrity checks.
+- Competency-matrix validation against active JD versions.
+- Feedback rating and contradictory-feedback checks.
+- Recursive PII detection and masking for email, phone, PAN and Aadhaar patterns, including supported structured-key masking.
+- Privacy-conscious audit metadata, DLQ handling and quarantine metadata.
+- DS15 rubric structural validation, including module references, duplicate rubric IDs, rubric version presence, pass-threshold validation and criteria-weight checks.
+- Integration of quality-gate decisions with the shared Bronze-to-Silver ingestion flow.
+- Context-based employee quarantine propagation, replacing the fixture-specific EMP104 rule.
+- Boolean rejection in numeric validation and whitespace-normalized duplicate rubric identifier handling.
+- Default-deny RBAC policy prototype with role and relationship-based access decisions.
+- Source-completeness assessment for NOT_REGISTERED, INGESTION_FAILED, EMPTY and PRESENT states, using an explicit expectation manifest.
+
+The historical integrated demonstration is `RUN-70199bb8`, using dataset version `v2.0.0` and quality-gate version `member3-quality-gate-1.2.0`. It processed 27 registered sources and 78 Bronze records, with zero source-ingestion failures. The gate classified 73 records as PASS and five records associated with EMP104 as QUARANTINE. All six actual DS04 competency records and all nine DS15 rubric records passed validation in that demonstration.
+
+The earlier complete repository regression execution completed with 29 tests passing. Following governance hardening, the latest complete repository regression execution completed with **40 tests passing**. These are overall repository results and include shared integration tests; they are not presented as tests exclusively authored by Member 3.
+
+The focused post-patch verification completed with 27 Member 3 tests passing, and Python syntax compilation passed for the changed modules. The complete repository regression suite was subsequently verified at 40 passing tests.
+
+The implementation demonstrates Member 3 quality, privacy and governance controls within the integrated assignment pipeline. RBAC remains a policy prototype, and source-completeness assessment still requires integration with the operational ingestion workflow.
