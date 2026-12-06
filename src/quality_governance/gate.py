@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import re
 from datetime import date, datetime
 from pathlib import Path
@@ -20,7 +21,7 @@ from src.storage.validation_contract import BronzeRecord, ValidationDecision
 from src.utils.audit_logger import utc_now_iso
 
 
-GATE_VERSION = "member3-quality-gate-1.1.0"
+GATE_VERSION = "member3-quality-gate-1.2.0"
 
 # Source-level minimum fields from the actual DS01–DS27 feed contract.
 # These are intentionally source-specific; catalogue records and employee records
@@ -39,7 +40,7 @@ REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
     "DS09": ("delivery_id", "employee_id", "project_name", "role_in_project", "delivery_outcome", "completed_date"),
     "DS12": ("stack_assignment_id", "employee_id", "current_stack", "target_stack", "target_delivery_date"),
     "DS13": ("module_id", "module_title", "catalog_version", "skills_covered", "estimated_hours", "modality"),
-    "DS15": ("rubric_id", "module_id", "rubric_version", "practical_task_title", "pass_threshold_score"),
+    "DS15": ("rubric_id", "module_id", "rubric_version", "practical_task_title", "pass_threshold_score", "criteria"),
     "DS18": ("record_id", "employee_id", "event_type", "start_date", "end_date", "weekly_available_hours"),
     "DS19": ("record_id", "employee_id", "event_type", "start_date", "end_date", "weekly_available_hours"),
 }
@@ -162,6 +163,7 @@ class Member3QualityGate:
         # 1. Common envelope / payload integrity checks.
         if not isinstance(raw, dict):
             violations.append("PAYLOAD_NOT_OBJECT")
+            raw = {}
             scrubbed = {}
         for field in REQUIRED_FIELDS.get(record.source_id, ()):
             if field not in raw or _is_missing(raw.get(field)):
@@ -238,19 +240,80 @@ class Member3QualityGate:
             except (TypeError, ValueError):
                 violations.append("INVALID_COMPETENCY_LEVEL_OR_WEIGHT")
 
+        if record.source_id == "DS15":
+            rubric_id = str(raw.get("rubric_id") or "").strip()
+            module_id = str(raw.get("module_id") or "").strip()
+            rubric_version = raw.get("rubric_version")
+
+            # Validate module references only when the caller supplied the DS13
+            # catalogue context. An absent context is not treated as an empty catalogue.
+            module_catalogue_available = context.get(
+                "module_catalogue_available", "module_ids" in context
+            )
+            if module_catalogue_available:
+                module_ids = {str(value) for value in context.get("module_ids", set())}
+                if module_id not in module_ids:
+                    violations.append("RUBRIC_MODULE_NOT_FOUND")
+
+            # Duplicate detection requires batch-level counts from the Bronze set.
+            if "rubric_id_counts" in context and rubric_id:
+                rubric_id_counts = context.get("rubric_id_counts", {})
+                if rubric_id_counts.get(rubric_id, 0) > 1:
+                    violations.append("DUPLICATE_RUBRIC_ID")
+
+            if not isinstance(rubric_version, str) or not rubric_version.strip():
+                violations.append("INVALID_RUBRIC_VERSION")
+
+            # The score threshold is expressed on a 0-100 scale in DS15.
+            try:
+                threshold = float(raw.get("pass_threshold_score"))
+                if not math.isfinite(threshold) or not 0 <= threshold <= 100:
+                    violations.append("INVALID_RUBRIC_PASS_THRESHOLD")
+            except (TypeError, ValueError):
+                violations.append("INVALID_RUBRIC_PASS_THRESHOLD")
+
+            # Criteria weights must be finite, non-negative and sum to 1.0.
+            criteria = raw.get("criteria")
+            if not isinstance(criteria, list) or not criteria:
+                violations.append("INVALID_RUBRIC_CRITERIA_WEIGHTS")
+            else:
+                weights = []
+                valid_weights = True
+                for criterion in criteria:
+                    if not isinstance(criterion, dict) or _is_missing(criterion.get("criterion")):
+                        valid_weights = False
+                        break
+                    try:
+                        weight = float(criterion.get("weight"))
+                    except (TypeError, ValueError):
+                        valid_weights = False
+                        break
+                    if not math.isfinite(weight) or weight < 0:
+                        valid_weights = False
+                        break
+                    weights.append(weight)
+
+                if (
+                    not valid_weights
+                    or not math.isclose(sum(weights), 1.0, rel_tol=0.0, abs_tol=1e-6)
+                ):
+                    violations.append("INVALID_RUBRIC_CRITERIA_WEIGHTS")
+
         if record.source_id in {"DS05", "DS07", "DS08"}:
             rating_key = "appraisal_rating" if record.source_id == "DS07" else "overall_rating"
             rating = raw.get(rating_key)
+            rating_value = None
             if rating is not None:
                 try:
-                    if not 0 <= float(rating) <= 5:
+                    rating_value = float(rating)
+                    if not 0 <= rating_value <= 5:
                         violations.append("FEEDBACK_RATING_OUT_OF_RANGE")
                 except (TypeError, ValueError):
                     violations.append("NON_NUMERIC_FEEDBACK_RATING")
             text = " ".join(str(raw.get(k, "")) for k in ("raw_notes", "reviewer_comments", "positives", "improvement_areas"))
             upper = text.upper()
             # Explicit contradictory HR evidence in the supplied EMP104 fixture.
-            if "CONTRADICTION" in upper or ("DO_NOT_HIRE" in upper and rating is not None and float(rating) >= 4):
+            if "CONTRADICTION" in upper or ("DO_NOT_HIRE" in upper and rating_value is not None and rating_value >= 4):
                 violations.append("CONTRADICTORY_HR_FEEDBACK")
 
         if record.source_id in {"DS18", "DS19"}:
@@ -288,7 +351,7 @@ class Member3QualityGate:
             "PAYLOAD_", "MISSING_", "INVALID_", "NON_", "RECORD_ID_",
             "TARGET_ROLE_", "PROMOTION_", "POC_", "JD_", "COMPETENCY_",
             "FEEDBACK_", "CONTRADICTORY_", "SCHEDULE_", "APPROVED_LEAVE_",
-            "MALFORMED_EMPLOYEE_",
+            "MALFORMED_EMPLOYEE_", "RUBRIC_", "DUPLICATE_RUBRIC_",
         )
         blocking = [v for v in violations if v.startswith(blocking_prefixes)]
         status = "QUARANTINE" if blocking else ("WARN" if violations else "PASS")

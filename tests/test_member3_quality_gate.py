@@ -101,7 +101,7 @@ def test_audit_records_decision_without_raw_payload(tmp_path):
     gate = Member3QualityGate(tmp_path / "audit.jsonl")
     gate.validate_and_scrub(bronze("DS05", payload))
     line = json.loads((tmp_path / "audit.jsonl").read_text().splitlines()[0])
-    assert line["gate_version"] == "member3-quality-gate-1.1.0"
+    assert line["gate_version"] == "member3-quality-gate-1.2.0"
     assert "raw_notes" not in line
     assert "person@example.com" not in json.dumps(line)
 def test_all_four_pii_types_and_multiple_occurrences_are_masked(tmp_path):

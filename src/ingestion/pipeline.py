@@ -1,4 +1,4 @@
-
+﻿
 """
 Member 2 End-to-End Ingestion Pipeline.
 
@@ -343,14 +343,43 @@ class Member2IngestionPipeline:
         # Stage 2: Member 3 External Validation Gate Hook
         # -> Privacy-Safe Quarantine vs. Silver
 
+        # Build validation context from successfully ingested Bronze records.
+        # Keep catalogue availability separate from its contents so the gate
+        # can distinguish "catalogue unavailable" from "module not found".
         active_jd_versions = {
-            (rec.payload["jd_id"], rec.payload["jd_version"])
+            (rec.payload.get("jd_id"), rec.payload.get("jd_version"))
             for rec in all_bronze
             if (
                 rec.source_id == "DS03"
+                and isinstance(rec.payload, dict)
                 and rec.payload.get("is_active", True)
+                and rec.payload.get("jd_id")
+                and rec.payload.get("jd_version")
             )
         }
+
+        module_catalogue_available = any(
+            rec.source_id == "DS13" for rec in all_bronze
+        )
+        module_ids = {
+            rec.payload.get("module_id")
+            for rec in all_bronze
+            if (
+                rec.source_id == "DS13"
+                and isinstance(rec.payload, dict)
+                and rec.payload.get("module_id")
+            )
+        }
+
+        rubric_id_counts: Dict[str, int] = {}
+        for rec in all_bronze:
+            if rec.source_id != "DS15" or not isinstance(rec.payload, dict):
+                continue
+            rubric_id = rec.payload.get("rubric_id")
+            if rubric_id:
+                rubric_id_counts[rubric_id] = (
+                    rubric_id_counts.get(rubric_id, 0) + 1
+                )
 
         gate: ValidationGate = (
             validation_gate
@@ -390,13 +419,14 @@ class Member2IngestionPipeline:
                     "dlq": 0,
                 },
             )
-
             st_stats["received"] += 1
-
             decision = gate.validate_and_scrub(
                 rec,
                 context={
-                    "active_jd_versions": active_jd_versions
+                    "active_jd_versions": active_jd_versions,
+                    "module_ids": module_ids,
+                    "module_catalogue_available": module_catalogue_available,
+                    "rubric_id_counts": rubric_id_counts,
                 },
             )
 
