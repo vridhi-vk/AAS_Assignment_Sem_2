@@ -20,7 +20,7 @@ from src.storage.validation_contract import BronzeRecord, ValidationDecision
 from src.utils.audit_logger import utc_now_iso
 
 
-GATE_VERSION = "member3-quality-gate-1.0.0"
+GATE_VERSION = "member3-quality-gate-1.1.0"
 
 # Source-level minimum fields from the actual DS01–DS27 feed contract.
 # These are intentionally source-specific; catalogue records and employee records
@@ -209,6 +209,25 @@ class Member3QualityGate:
                 violations.append("INVALID_JD_EFFECTIVE_DATE")
 
         if record.source_id == "DS04":
+            # Validate the competency matrix against the active JD catalogue.
+            # DS04 carries its own jd_id and jd_version, so these are the
+            # authoritative fields for this comparison (not source_version).
+            active_jds = {
+                (str(jd_id), str(jd_version))
+                for jd_id, jd_version in context.get("active_jd_versions", set())
+            }
+            if active_jds:
+                jd_id = str(raw.get("jd_id") or "")
+                jd_version = str(raw.get("jd_version") or "")
+                active_versions_for_jd = {
+                    version for active_id, version in active_jds
+                    if active_id == jd_id
+                }
+                if not active_versions_for_jd:
+                    violations.append("COMPETENCY_JD_NOT_FOUND")
+                elif jd_version not in active_versions_for_jd:
+                    violations.append("COMPETENCY_STALE_JD_VERSION")
+
             try:
                 level = int(raw.get("required_level"))
                 weight = float(raw.get("weight"))

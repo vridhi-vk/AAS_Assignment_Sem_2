@@ -1,7 +1,7 @@
 {
-  "run_id": "RUN-a08db0ae",
+  "run_id": "RUN-08a2b4e9",
   "dataset_version": "v2.0.0",
-  "completed_at": "2026-12-05T17:15:17Z",
+  "completed_at": "2026-12-06T06:22:04Z",
   "sources_registered_count": 27,
   "sources_ingested_count": 27,
   "sources_failed_count": 0,
