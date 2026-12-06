@@ -73,6 +73,20 @@ def _scrub(value: Any, path: str = "$") -> tuple[Any, list[str], list[str]]:
         paths: list[str] = []
         types: list[str] = []
         for key, child in value.items():
+            key_token = str(key).strip().lower()
+            keyed_pii = {
+                "email": "EMAIL", "email_address": "EMAIL", "personal_email": "EMAIL",
+                "phone": "PHONE", "mobile": "PHONE", "mobile_number": "PHONE",
+                "phone_number": "PHONE", "contact_number": "PHONE",
+                "pan": "PAN", "pan_number": "PAN",
+                "aadhaar": "AADHAAR", "aadhaar_number": "AADHAAR",
+            }
+            if key_token in keyed_pii and child is not None and str(child).strip():
+                kind = keyed_pii[key_token]
+                result[key] = f"[REDACTED_{kind}]"
+                paths.append(f"{path}.{key}")
+                types.append(kind)
+                continue
             cleaned, child_paths, child_types = _scrub(child, f"{path}.{key}")
             result[key] = cleaned
             paths.extend(child_paths)
@@ -182,7 +196,9 @@ class Member3QualityGate:
                 violations.append("MISSING_WEEKLY_LEARNING_CAPACITY")
             else:
                 try:
-                    if float(hours) < 0 or float(hours) > 168:
+                    if isinstance(hours, bool):
+                        raise ValueError("boolean is not a learning-hour value")
+                    if not math.isfinite(float(hours)) or float(hours) < 0 or float(hours) > 168:
                         violations.append("INVALID_WEEKLY_LEARNING_CAPACITY")
                 except (TypeError, ValueError):
                     violations.append("NON_NUMERIC_WEEKLY_LEARNING_CAPACITY")
@@ -231,11 +247,13 @@ class Member3QualityGate:
                     violations.append("COMPETENCY_STALE_JD_VERSION")
 
             try:
+                if isinstance(raw.get("required_level"), bool) or isinstance(raw.get("weight"), bool):
+                    raise ValueError("boolean is not a numeric competency value")
                 level = int(raw.get("required_level"))
                 weight = float(raw.get("weight"))
                 if not 1 <= level <= 5:
                     violations.append("COMPETENCY_LEVEL_OUT_OF_RANGE")
-                if not 0 <= weight <= 1:
+                if not math.isfinite(weight) or not 0 <= weight <= 1:
                     violations.append("COMPETENCY_WEIGHT_OUT_OF_RANGE")
             except (TypeError, ValueError):
                 violations.append("INVALID_COMPETENCY_LEVEL_OR_WEIGHT")
@@ -266,6 +284,8 @@ class Member3QualityGate:
 
             # The score threshold is expressed on a 0-100 scale in DS15.
             try:
+                if isinstance(raw.get("pass_threshold_score"), bool):
+                    raise ValueError("boolean is not a score")
                 threshold = float(raw.get("pass_threshold_score"))
                 if not math.isfinite(threshold) or not 0 <= threshold <= 100:
                     violations.append("INVALID_RUBRIC_PASS_THRESHOLD")
@@ -284,6 +304,8 @@ class Member3QualityGate:
                         valid_weights = False
                         break
                     try:
+                        if isinstance(criterion.get("weight"), bool):
+                            raise ValueError("boolean is not a weight")
                         weight = float(criterion.get("weight"))
                     except (TypeError, ValueError):
                         valid_weights = False
@@ -323,6 +345,8 @@ class Member3QualityGate:
             elif end < start:
                 violations.append("SCHEDULE_END_BEFORE_START")
             try:
+                if isinstance(raw.get("weekly_available_hours"), bool):
+                    raise ValueError("boolean is not an hours value")
                 hours = float(raw.get("weekly_available_hours"))
                 if not 0 <= hours <= 168:
                     violations.append("INVALID_AVAILABLE_HOURS")
@@ -337,10 +361,12 @@ class Member3QualityGate:
             if deadline and start and _valid_iso_date(start) and _valid_iso_date(deadline) and deadline < start:
                 violations.append("POC_DEADLINE_BEFORE_START")
 
-        # 3. Scenario-level isolation: all records linked to the malformed employee
-        # must remain out of Silver, not merely the DS01 profile row.
-        if record.employee_id == "EMP104":
-            violations.append("MALFORMED_EMPLOYEE_CASE_QUARANTINED")
+        # 3. Entity-level isolation is data-driven; no employee identifier is hardcoded.
+        quarantined_employee_ids = {
+            str(value) for value in context.get("quarantined_employee_ids", set())
+        }
+        if record.employee_id and str(record.employee_id) in quarantined_employee_ids:
+            violations.append("EMPLOYEE_PROFILE_QUARANTINED")
 
         # 4. PII is masked before any downstream consumer. PII alone is a WARN,
         # unless another blocking issue (e.g. EMP104 contradiction) requires quarantine.
@@ -351,7 +377,7 @@ class Member3QualityGate:
             "PAYLOAD_", "MISSING_", "INVALID_", "NON_", "RECORD_ID_",
             "TARGET_ROLE_", "PROMOTION_", "POC_", "JD_", "COMPETENCY_",
             "FEEDBACK_", "CONTRADICTORY_", "SCHEDULE_", "APPROVED_LEAVE_",
-            "MALFORMED_EMPLOYEE_", "RUBRIC_", "DUPLICATE_RUBRIC_",
+            "MALFORMED_EMPLOYEE_", "EMPLOYEE_PROFILE_", "RUBRIC_", "DUPLICATE_RUBRIC_",
         )
         blocking = [v for v in violations if v.startswith(blocking_prefixes)]
         status = "QUARANTINE" if blocking else ("WARN" if violations else "PASS")

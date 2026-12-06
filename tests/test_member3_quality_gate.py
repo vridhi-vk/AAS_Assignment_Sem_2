@@ -208,3 +208,42 @@ def test_non_pii_text_is_preserved(tmp_path):
         result.scrubbed_payload["raw_notes"]
         == payload["raw_notes"]
     )
+
+
+def test_employee_quarantine_propagation_is_context_driven(tmp_path):
+    payload = {"record_id": "FB-E2", "employee_id": "E2", "feedback_type": "INTERVIEW",
+               "author_role": "HIRING_MANAGER", "raw_notes": "Ordinary feedback",
+               "event_timestamp": "2026-12-01T11:00:00Z", "overall_rating": 4.0}
+    result = Member3QualityGate(tmp_path / "audit.jsonl").validate_and_scrub(
+        bronze("DS05", payload), {"quarantined_employee_ids": {"E2"}}
+    )
+    assert result.status == "QUARANTINE"
+    assert "EMPLOYEE_PROFILE_QUARANTINED" in result.violations
+
+def test_employee_identifier_alone_does_not_trigger_quarantine(tmp_path):
+    payload = {"record_id": "FB-104", "employee_id": "EMP104", "feedback_type": "INTERVIEW",
+               "author_role": "HIRING_MANAGER", "raw_notes": "Ordinary feedback",
+               "event_timestamp": "2026-12-01T11:00:00Z", "overall_rating": 4.0}
+    result = Member3QualityGate(tmp_path / "audit.jsonl").validate_and_scrub(bronze("DS05", payload), {})
+    assert result.status in {"PASS", "WARN"}
+    assert "EMPLOYEE_PROFILE_QUARANTINED" not in result.violations
+
+
+def test_structured_pii_keys_are_masked_even_without_regex_match(tmp_path):
+    payload = {"record_id": "FB-PII", "employee_id": "E1", "feedback_type": "INTERVIEW",
+               "author_role": "HIRING_MANAGER", "raw_notes": "No PII in free text",
+               "email_address": "not-a-valid-email", "phone_number": "private",
+               "event_timestamp": "2026-12-01T11:00:00Z", "overall_rating": 4.0}
+    result = Member3QualityGate(tmp_path / "audit.jsonl").validate_and_scrub(bronze("DS05", payload))
+    assert result.scrubbed_payload["email_address"] == "[REDACTED_EMAIL]"
+    assert result.scrubbed_payload["phone_number"] == "[REDACTED_PHONE]"
+    assert result.status == "WARN"
+
+
+def test_boolean_schedule_hours_are_rejected(tmp_path):
+    payload = {"record_id": "SCH-BOOL", "employee_id": "E1", "event_type": "SHIFT",
+               "start_date": "2026-12-01", "end_date": "2026-12-02",
+               "weekly_available_hours": True}
+    result = Member3QualityGate(tmp_path / "audit.jsonl").validate_and_scrub(bronze("DS19", payload))
+    assert result.status == "QUARANTINE"
+    assert "INVALID_AVAILABLE_HOURS" in result.violations

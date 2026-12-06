@@ -125,3 +125,16 @@ def test_missing_catalogue_context_does_not_claim_module_validation(tmp_path):
     )
     assert result.status == "PASS"
     assert "RUBRIC_MODULE_NOT_FOUND" not in result.violations
+
+
+def test_boolean_threshold_is_rejected(tmp_path):
+    result = Member3QualityGate(tmp_path / "audit.jsonl").validate_and_scrub(
+        bronze("DS15", valid_rubric(pass_threshold_score=True)), context=context())
+    assert result.status == "QUARANTINE"
+    assert "INVALID_RUBRIC_PASS_THRESHOLD" in result.violations
+
+def test_boolean_criterion_weight_is_rejected(tmp_path):
+    result = Member3QualityGate(tmp_path / "audit.jsonl").validate_and_scrub(
+        bronze("DS15", valid_rubric(criteria=[{"criterion": "Correctness", "weight": True}])), context=context())
+    assert result.status == "QUARANTINE"
+    assert "INVALID_RUBRIC_CRITERIA_WEIGHTS" in result.violations

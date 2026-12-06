@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import uuid
 from pathlib import Path
@@ -371,6 +372,34 @@ class Member2IngestionPipeline:
             )
         }
 
+        # Entity-level quarantine propagation based on invalid critical DS01 profiles.
+        # The rule is derived from profile content, never from a fixture employee ID.
+        critical_profile_fields = (
+            "employee_id", "display_name", "scenario_type", "current_role",
+            "target_role", "existing_skills", "department", "shift_pattern",
+            "event_timestamp",
+        )
+        quarantined_employee_ids = set()
+        for profile in all_bronze:
+            if profile.source_id != "DS01" or not isinstance(profile.payload, dict):
+                continue
+            payload = profile.payload
+            employee_id = payload.get("employee_id") or profile.employee_id
+            missing_critical = any(
+                payload.get(field) is None
+                or (isinstance(payload.get(field), str) and not payload.get(field).strip())
+                for field in critical_profile_fields
+            )
+            hours = payload.get("weekly_learning_hours")
+            invalid_hours = isinstance(hours, bool)
+            try:
+                numeric_hours = float(hours)
+                invalid_hours = invalid_hours or not math.isfinite(numeric_hours) or not 0 <= numeric_hours <= 168
+            except (TypeError, ValueError, OverflowError):
+                invalid_hours = True
+            if employee_id and (missing_critical or invalid_hours):
+                quarantined_employee_ids.add(str(employee_id))
+
         rubric_id_counts: Dict[str, int] = {}
         for rec in all_bronze:
             if rec.source_id != "DS15" or not isinstance(rec.payload, dict):
@@ -427,6 +456,7 @@ class Member2IngestionPipeline:
                     "module_ids": module_ids,
                     "module_catalogue_available": module_catalogue_available,
                     "rubric_id_counts": rubric_id_counts,
+                    "quarantined_employee_ids": quarantined_employee_ids,
                 },
             )
 

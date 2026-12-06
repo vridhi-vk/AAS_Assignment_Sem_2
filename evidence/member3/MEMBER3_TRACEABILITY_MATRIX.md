@@ -255,3 +255,18 @@ The run processed 27 registered sources and 78 Bronze records, with zero source-
 The latest repository regression execution completed with **29/29 tests passing**. This is the overall repository test result and includes shared integration tests; it is not presented as 29 tests exclusively authored by Member 3.
 
 The implementation demonstrates Member 3 quality and privacy controls within the integrated assignment pipeline, subject to the limitations documented above.
+
+## 11. Governance hardening update (2026-12-06)
+
+The follow-up patch removes the fixture-specific EMP104 rule. The pipeline derives employee IDs with invalid critical DS01 profile fields or invalid weekly learning capacity and supplies that set to the gate. Linked records are quarantined with the generic `EMPLOYEE_PROFILE_QUARANTINED` decision. An employee identifier alone no longer triggers quarantine.
+
+Numeric validation now rejects booleans for learning hours, schedule hours, competency values, rubric thresholds and criterion weights. PII-specific structured keys (email, phone/mobile, PAN and Aadhaar) are masked even when their values do not match free-text patterns. Batch duplicate-rubric counting normalizes surrounding whitespace consistently with gate-side ID normalization.
+
+New governance components:
+- `src/quality_governance/access_control.py`: default-deny RBAC policy prototype for Employee, Manager, L&D Partner, SME Reviewer and Admin roles, with employee/team/assessment relationship checks. This demonstrates policy decisions; it is not production authentication or proof of enforcement at every API boundary.
+- `src/quality_governance/source_completeness.py`: source-level reporting distinguishes NOT_REGISTERED, INGESTION_FAILED, EMPTY and PRESENT from an explicit expectation manifest. It does not create fake record-level quarantine events. Operational use requires the authoritative source expectation manifest and ingestion status.
+
+New tests cover entity propagation, ID-independent decisions, RBAC allow/deny cases, feed-completeness states and boolean numeric edge cases.
+
+**Remaining limitation:** DS15 alone does not identify the approved/active rubric version. Historical rubric-version lifecycle validation requires an authoritative SME/L&D rubric catalogue with approved versions and effective dates; this patch does not infer that policy.
+\nFocused post-patch verification: **27 Member 3 tests passed** (quality-gate, rubric-validation and new governance-control test files). Python syntax compilation passed for all changed Python modules. The complete repository regression suite was not rerun in this patch environment.\n
