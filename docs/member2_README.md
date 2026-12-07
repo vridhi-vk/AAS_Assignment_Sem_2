@@ -16,11 +16,9 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-$env:PYTHONPATH="."
-
 python -m compileall -q src tests
-python src/demo_member2.py
-python -m unittest discover -s tests -v
+python -m src.demo_member2
+python -m pytest -q
 ```
 
 On Linux/macOS:
@@ -28,9 +26,8 @@ On Linux/macOS:
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-export PYTHONPATH=.
-python3 src/demo_member2.py
-python3 -m unittest discover -s tests -v
+python3 -m src.demo_member2
+python3 -m pytest -q
 ```
 
 ## Documentation

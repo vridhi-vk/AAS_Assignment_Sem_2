@@ -18,14 +18,24 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import re
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 
+from src.quality_governance.audit import GovernanceAuditLogger, safe_ref
+from src.quality_governance.context import build_validation_context, completeness_inputs
+from src.quality_governance.feedback_conflicts import write_review_queue
+from src.quality_governance.lifecycle import ErasureLedger
+from src.quality_governance.read_boundary import enforce_read_boundary as seal_read_boundary
+from src.quality_governance.source_completeness import (
+    evaluate_source_completeness,
+    load_source_expectations,
+)
+from src.quality_governance.versioning import RubricRegistry, assess_assessment_traceability
 from src.storage.bronze_store import BronzeStore
 from src.storage.olap_store import OLAPWarehouse
 from src.storage.oltp_store import OLTPOperationalStore
@@ -58,7 +68,7 @@ TXT_HEADER_RE = re.compile(
 class Member2IngestionPipeline:
     """Orchestrates Member 2 ingestion across all 27 sources and all storage layers."""
 
-    def __init__(self, project_root: Path) -> None:
+    def __init__(self, project_root: Path, enforce_read_boundary: bool = False) -> None:
         self.project_root = project_root
         self.raw_dir = project_root / "data" / "raw_sources"
         self.storage_dir = project_root / "storage"
@@ -71,6 +81,15 @@ class Member2IngestionPipeline:
             )
         )
         self.source_registry: Dict[str, Dict[str, Any]] = contracts["sources"]
+
+        # Member 3 governance inputs (all optional files; safe defaults are documented).
+        rubric_registry_path = self.schemas_dir / "rubric_registry.json"
+        self.rubric_registry: Optional[RubricRegistry] = (
+            RubricRegistry.from_file(rubric_registry_path) if rubric_registry_path.exists() else None
+        )
+        self.source_expectations = load_source_expectations(
+            self.schemas_dir / "source_expectations.json"
+        )
 
         self.bronze = BronzeStore(self.storage_dir / "bronze")
         self.quarantine = QuarantineStore(self.storage_dir / "quarantine")
@@ -94,6 +113,15 @@ class Member2IngestionPipeline:
         self.vector_store = VectorDocumentStore(
             self.storage_dir / "vector_store"
         )
+
+        self.erasure_ledger = ErasureLedger(self.storage_dir / "governance" / "erasure_ledger.jsonl")
+
+        if enforce_read_boundary:
+            # Seal direct store reads: application reads must go through SecureDataAccessService.
+            seal_read_boundary(
+                silver=self.silver, olap=self.olap, vector=self.vector_store, oltp=self.oltp,
+                audit=GovernanceAuditLogger(self.logs_dir / "member3_access_audit.jsonl", "member3-rbac"),
+            )
 
     def _load_source_file(
         self,
@@ -170,6 +198,30 @@ class Member2IngestionPipeline:
             f"Unsupported format {fmt} for {path.name}"
         )
 
+    def build_validation_context(
+        self,
+        records: List[BronzeRecord],
+        source_completeness: Optional[Dict[str, Any]] = None,
+        as_of: Optional[datetime] = None,
+    ) -> Dict[str, Any]:
+        """Batch context for Member 3's gate (shared with the quarantine-recovery service)."""
+        if source_completeness is None:
+            counts, latest = completeness_inputs(records)
+            source_completeness = evaluate_source_completeness(
+                self.source_expectations,
+                registered_sources=self.source_registry.keys(),
+                received_counts=counts,
+                latest_event_timestamps=latest,
+                as_of=as_of,
+            )
+        return build_validation_context(
+            records,
+            rubric_registry=self.rubric_registry,
+            rubric_registry_required=True,
+            source_completeness=source_completeness,
+            as_of=as_of.date() if as_of is not None else None,
+        )
+
     def run(
         self,
         dataset_version: str = "v2.0.0",
@@ -177,6 +229,7 @@ class Member2IngestionPipeline:
         allow_passthrough_demo: bool = False,
         simulate_transient_retry: bool = True,
         include_corrupt_feed_demo: bool = True,
+        as_of: Optional[datetime] = None,
     ) -> Dict[str, Any]:
 
         if validation_gate is None and not allow_passthrough_demo:
@@ -218,6 +271,7 @@ class Member2IngestionPipeline:
         # with Retry + DLQ -> Bronze
 
         items_to_ingest = list(self.source_registry.items())
+        erased_refs = self.erasure_ledger.erased_refs()
 
         if (
             include_corrupt_feed_demo
@@ -273,6 +327,23 @@ class Member2IngestionPipeline:
                     stage="INGEST_TO_BRONZE",
                     source_type=source_id,
                 )
+
+                # Erasure must stick: records of employees erased via the governance ledger are not re-created.
+                if erased_refs:
+                    kept = [
+                        r for r in records
+                        if not (isinstance(r, dict) and r.get("employee_id")
+                                and safe_ref(r["employee_id"]) in erased_refs)
+                    ]
+                    if len(kept) != len(records):
+                        audit.log(
+                            stage="ERASURE_SUPPRESSION",
+                            event_type="ERASED_SUBJECT_RECORDS_SUPPRESSED",
+                            status="SUPPRESSED",
+                            source_type=source_id,
+                            details={"suppressed_records": len(records) - len(kept)},
+                        )
+                        records = kept
 
                 bronze_recs = self.bronze.write_records(
                     records=records,
@@ -341,74 +412,75 @@ class Member2IngestionPipeline:
                     },
                 )
 
+        # Stage 1b: Member 3 source completeness & freshness (before any record is validated).
+        # Failed feeds are those routed to the DLQ; they are never silently treated as empty data.
+        counts, latest_events = completeness_inputs(all_bronze)
+        completeness = evaluate_source_completeness(
+            self.source_expectations,
+            registered_sources=self.source_registry.keys(),
+            received_counts=counts,
+            failed_sources=[sid for sid in dlq_counts if sid in self.source_registry],
+            latest_event_timestamps=latest_events,
+            as_of=as_of,
+        )
+        for sid, item in completeness["sources"].items():
+            audit.log(
+                stage="SOURCE_COMPLETENESS",
+                event_type="SOURCE_FEED_ASSESSED",
+                status=item["status"],
+                source_type=sid,
+                details={
+                    "required": item["required"],
+                    "cadence": item["cadence"],
+                    "received_records": item["received_records"],
+                    "age_days": item["age_days"],
+                    "action_required": item["action_required"],
+                },
+            )
+        audit.log(
+            stage="SOURCE_COMPLETENESS",
+            event_type="SOURCE_COMPLETENESS_SUMMARY",
+            status=completeness["overall_status"],
+            details={
+                "downstream_ready": completeness["downstream_ready"],
+                "blocking_sources": completeness["blocking_sources"],
+                "degraded_sources": completeness["degraded_sources"],
+            },
+        )
+
         # Stage 2: Member 3 External Validation Gate Hook
         # -> Privacy-Safe Quarantine vs. Silver
-
-        # Build validation context from successfully ingested Bronze records.
-        # Keep catalogue availability separate from its contents so the gate
-        # can distinguish "catalogue unavailable" from "module not found".
-        active_jd_versions = {
-            (rec.payload.get("jd_id"), rec.payload.get("jd_version"))
-            for rec in all_bronze
-            if (
-                rec.source_id == "DS03"
-                and isinstance(rec.payload, dict)
-                and rec.payload.get("is_active", True)
-                and rec.payload.get("jd_id")
-                and rec.payload.get("jd_version")
-            )
-        }
-
-        module_catalogue_available = any(
-            rec.source_id == "DS13" for rec in all_bronze
+        # The batch context (JD/rubric registries, duplicates, conflicts, completeness) is built by
+        # Member 3's shared builder so recovery revalidates under identical rules.
+        validation_context = self.build_validation_context(
+            all_bronze, source_completeness=completeness, as_of=as_of
         )
-        module_ids = {
-            rec.payload.get("module_id")
-            for rec in all_bronze
-            if (
-                rec.source_id == "DS13"
-                and isinstance(rec.payload, dict)
-                and rec.payload.get("module_id")
-            )
-        }
-
-        # Entity-level quarantine propagation based on invalid critical DS01 profiles.
-        # The rule is derived from profile content, never from a fixture employee ID.
-        critical_profile_fields = (
-            "employee_id", "display_name", "scenario_type", "current_role",
-            "target_role", "existing_skills", "department", "shift_pattern",
-            "event_timestamp",
+        review_items = write_review_queue(
+            self.logs_dir / "human_review_queue.jsonl",
+            validation_context["feedback_conflicts"],
+            run_id,
+            dataset_version,
         )
-        quarantined_employee_ids = set()
-        for profile in all_bronze:
-            if profile.source_id != "DS01" or not isinstance(profile.payload, dict):
-                continue
-            payload = profile.payload
-            employee_id = payload.get("employee_id") or profile.employee_id
-            missing_critical = any(
-                payload.get(field) is None
-                or (isinstance(payload.get(field), str) and not payload.get(field).strip())
-                for field in critical_profile_fields
+        if review_items:
+            audit.log(
+                stage="QUALITY_GATE",
+                event_type="HUMAN_REVIEW_QUEUED",
+                status="REVIEW_REQUIRED",
+                details={"review_items": review_items, "queue": "logs/human_review_queue.jsonl"},
             )
-            hours = payload.get("weekly_learning_hours")
-            invalid_hours = isinstance(hours, bool)
-            try:
-                numeric_hours = float(hours)
-                invalid_hours = invalid_hours or not math.isfinite(numeric_hours) or not 0 <= numeric_hours <= 168
-            except (TypeError, ValueError, OverflowError):
-                invalid_hours = True
-            if employee_id and (missing_critical or invalid_hours):
-                quarantined_employee_ids.add(str(employee_id))
 
-        rubric_id_counts: Dict[str, int] = {}
-        for rec in all_bronze:
-            if rec.source_id != "DS15" or not isinstance(rec.payload, dict):
-                continue
-            rubric_id = rec.payload.get("rubric_id")
-            if rubric_id:
-                rubric_id_counts[rubric_id] = (
-                    rubric_id_counts.get(rubric_id, 0) + 1
-                )
+        # DS17 has no rubric id/version: report honestly how many assessments are traceable (no data is altered).
+        rubric_traceability = assess_assessment_traceability(
+            (r.payload for r in all_bronze if r.source_id == "DS17" and isinstance(r.payload, dict)),
+            self.rubric_registry,
+        )
+        audit.log(
+            stage="QUALITY_GATE",
+            event_type="RUBRIC_TRACEABILITY_ASSESSED",
+            status="INFO",
+            source_type="DS17",
+            details=rubric_traceability,
+        )
 
         gate: ValidationGate = (
             validation_gate
@@ -449,16 +521,7 @@ class Member2IngestionPipeline:
                 },
             )
             st_stats["received"] += 1
-            decision = gate.validate_and_scrub(
-                rec,
-                context={
-                    "active_jd_versions": active_jd_versions,
-                    "module_ids": module_ids,
-                    "module_catalogue_available": module_catalogue_available,
-                    "rubric_id_counts": rubric_id_counts,
-                    "quarantined_employee_ids": quarantined_employee_ids,
-                },
-            )
+            decision = gate.validate_and_scrub(rec, context=validation_context)
 
             validated_pairs.append((rec, decision))
 
@@ -579,6 +642,19 @@ class Member2IngestionPipeline:
             "quarantined_records_count": sum(
                 s["quarantined"] for s in quality_rows
             ),
+            "source_completeness": {
+                "overall_status": completeness["overall_status"],
+                "downstream_ready": completeness["downstream_ready"],
+                "blocking_sources": completeness["blocking_sources"],
+                "degraded_sources": completeness["degraded_sources"],
+                "sources": {
+                    sid: {"status": item["status"], "required": item["required"],
+                          "received_records": item["received_records"]}
+                    for sid, item in completeness["sources"].items()
+                },
+            },
+            "human_review_items_count": review_items,
+            "rubric_traceability": rubric_traceability,
             "silver_loaded_counts": silver_counts,
             "olap_loaded_counts": olap_counts,
             "vector_indexed_chunks": vector_count,

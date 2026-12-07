@@ -1,16 +1,14 @@
-"""Run Member 2's ingestion pipeline with the real Member 3 gate."""
+"""Run Member 2's ingestion pipeline with the real Member 3 gate, assembled via the secured composition root."""
 from pathlib import Path
 import json
 
-from src.ingestion.pipeline import Member2IngestionPipeline
-from src.quality_governance import Member3QualityGate
+from src.composition import build_secured_application
 
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    gate = Member3QualityGate(root / "logs" / "member3_quality_gate.jsonl")
-    pipeline = Member2IngestionPipeline(root)
-    summary = pipeline.run(dataset_version="v2.0.0", validation_gate=gate)
+    app = build_secured_application(root)
+    summary = app.run(dataset_version="v2.0.0")
     print(json.dumps(summary, indent=2))
     print("\nMember 3 gate decisions:")
     audit_path = root / "logs" / "member3_quality_gate.jsonl"

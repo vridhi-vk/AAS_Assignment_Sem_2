@@ -170,6 +170,6 @@ All components follow agreed data contracts and versioning conventions. Each com
 
 ## 3.14 Architecture Diagram
 
-The high-level architecture diagram is maintained in the diagrams directory as high_level_architecture.mmd and exported as high_level_architecture.png.
+The high-level architecture diagram is maintained in the diagrams directory as high_level_architecture.mmd (Mermaid source; a PNG export is not included in this submission).
 
 Detailed component interfaces, execution sequences and data contracts will be defined during the subsequent low-level design and integration stages.

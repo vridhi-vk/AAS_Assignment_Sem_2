@@ -285,7 +285,7 @@ This addendum records the follow-up governance controls without changing existin
 | DS15 rubric structural validation | `src/quality_governance/gate.py` | `tests/test_member3_rubric_validation.py` | Implemented; historical DS17 rubric-version traceability remains unavailable |
 | Complete repository regression | Repository-wide test suite | `evidence/member3/pytest_results.txt` | 40 tests passed; includes shared tests and is not exclusively Member 3-authored |
 
-### Governance evidence limitations
+### Governance evidence limitations (historical, 2026-12-06 — superseded by the 2026-12-07 update below)
 
 - Automated quarantine recovery and reprocessing remain unimplemented.
 - DS17 historical records lack the rubric ID/version fields required for historical rubric-version traceability.
@@ -294,3 +294,54 @@ This addendum records the follow-up governance controls without changing existin
 - Additional PII tests should cover obfuscated values and formats not currently covered.
 - The controls are DPDP-aligned and privacy-conscious but do not establish legal compliance or certification.
 - Shared integration tests demonstrate combined pipeline behaviour and should not be attributed exclusively to Member 3.
+
+## Integrated Evidence and Validation Traceability
+
+| Governance / quality requirement | Implementation / evidence | Validation result |
+|---|---|---|
+| Required-field validation | `src/quality_governance/gate.py` | Missing weekly learning capacity detected for EMP104 |
+| PASS/WARN/QUARANTINE decisions | `src/quality_governance/gate.py` | Five quarantine decisions demonstrated |
+| Quarantine propagation | `src/ingestion/pipeline.py` and quality gate | Five associated EMP104 records quarantined |
+| PII detection and masking | `src/quality_governance/gate.py` | DS02 and DS05 masking evidence recorded |
+| Privacy-conscious audit metadata | Member 3 gate audit log | Inspected event contains metadata and hash, not raw payload |
+| Source completeness assessment | `src/quality_governance/source_completeness.py` | Reusable checker implemented; pipeline integration remains pending |
+| Access control policy | `src/quality_governance/access_control.py` | Default-deny RBAC prototype implemented |
+| Silver quarantine exclusion | `storage/silver/parquet` validation | EMP104 absent from inspected Silver business datasets |
+| Quarantine lineage | `record_lineage.parquet` | Five EMP104 quarantine lineage rows retained |
+| Retry handling | `logs/ingestion_audit.jsonl` | Transient failure and retry event observed |
+| Dead Letter Queue | `logs/ingestion_audit.jsonl` | Permanent failure routed to DLQ |
+| Regression testing | `tests/test_member3_governance_controls.py`, `tests/test_member3_quality_gate.py`, `tests/test_member3_rubric_validation.py` | Latest reported repository regression: 40 passed |
+
+## Known Limitations and Scope
+
+(Updated 2026-12-07 after the Member 3 completion pass; supersedes the earlier "pending" statements above. Full detail in `docs/member3_README.md` §15.)
+
+1. RBAC is enforced at the Silver data-access boundary (`SecureDataAccessService`) with allow/deny integration tests, but it is not connected to an authenticated API: `Identity` is a prototype seam and direct storage reads bypass it.
+2. Source completeness is integrated into the ingestion pipeline (per-feed audit events, run-summary report, gate context, downstream readiness). Expectations/freshness thresholds are prototype defaults.
+3. Quarantine recovery/reprocessing is implemented (admin-authorised, replay from Bronze, full revalidation, audit-linked) for the current Silver snapshot; OLAP/vector refresh is left to orchestration.
+4. PII detection is pattern/key based; the record owner's own name is masked in free text, but other people's names, obfuscated values and non-Indian identifiers are not covered.
+5. Historical DS17 assessment records do not provide rubric ID/version information. Investigated (2026-12-07): no other source holds rubric history, so links are only inferred from registry effective windows and reported as such (0/2 traceable in the synthetic data).
+6. Contradiction detection is rule/marker based (rating gaps, rating-vs-recommendation, competency gaps), not semantic; unresolved conflicts go to a human-review queue.
+7. Audit and lineage metadata still require appropriate access controls; logs are local, append-only and not tamper-evident. The controls do not establish anonymization or legal compliance.
+8. Retention and authorised erasure are implemented as an ADMIN-invoked, dry-run-first prototype (`lifecycle.py`); there is no scheduler, legal hold, backup/upstream coverage or physical space reclamation.
+
+### Phase-2 completion traceability (2026-12-07)
+
+| Requirement | Implementation | Test evidence | Status |
+|---|---|---|---|
+| Schema / mandatory / type / enum / duplicate / cross-field | `schema_rules.py`, `gate.py` | `test_member3_schema_and_schedule.py` | COMPLETE |
+| Schedule validation; missing ≠ zero ≠ unrestricted | `schedule_rules.py`, `readiness.py` | schema_and_schedule, source_completeness | COMPLETE |
+| Cross-record contradictory feedback → human review | `feedback_conflicts.py`, `pipeline.py` | `test_member3_feedback_conflicts.py`, pipeline_integration | COMPLETE (rule-based) |
+| Source completeness in ingestion | `source_completeness.py`, `pipeline.py` | `test_member3_source_completeness.py` | COMPLETE |
+| JD / rubric version registries | `versioning.py`, `schemas/rubric_registry.json` | `test_member3_versioning.py`, pipeline_integration | COMPLETE (prototype approval metadata) |
+| PII detection, recursive masking, sensitivity classes | `privacy.py` | `test_member3_privacy.py`, pipeline_integration | COMPLETE for supported patterns |
+| Operational RBAC | `secure_access.py`, `access_control.py` | `test_member3_rbac_integration.py` | COMPLETE at Silver boundary; prototype identity |
+| Quarantine recovery | `recovery.py` | `test_member3_recovery_and_retention.py` | COMPLETE for current snapshot |
+| Audit events | `audit.py`, `gate.py` | privacy, RBAC, recovery, pipeline_integration | COMPLETE |
+| Regression | whole suite | `evidence/member3/pytest_results.txt` | 266 passed |
+| Read boundary (no RBAC bypass via Silver/OLAP/vector/OLTP) | `read_boundary.py`, `secure_access.py` | `test_member3_read_boundary.py` (12) | COMPLETE for in-process access; file-level bypass out of scope |
+| DPDP retention + authorised erasure | `lifecycle.py`, `schemas/governance_policy.json` | `test_member3_lifecycle.py` (12) | COMPLETE as prototype; no scheduler/backups |
+| Conflict review queue with provenance and decisions | `feedback_conflicts.py` | `test_member3_feedback_conflicts.py` | COMPLETE |
+| Rubric traceability for DS17 | `versioning.py` | `test_member3_versioning.py` | Investigated: not derivable from data; inference reported, 0/2 traceable |
+
+These limitations are recorded to distinguish implemented prototype controls from production-level capabilities.

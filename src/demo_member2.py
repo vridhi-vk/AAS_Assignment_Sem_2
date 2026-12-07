@@ -16,7 +16,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from src.ingestion.pipeline import Member2IngestionPipeline
+from src.composition import build_secured_application
+from src.quality_governance.secure_access import Identity
 from src.storage.validation_contract import BronzeRecord, ValidationDecision
 
 
@@ -46,8 +47,10 @@ class _Member3GateTestStub:
 
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
-    pipeline = Member2IngestionPipeline(root)
-    summary = pipeline.run(dataset_version="v2.0.0", validation_gate=_Member3GateTestStub())
+    app = build_secured_application(root, gate=_Member3GateTestStub())
+    pipeline = app.pipeline
+    reader = Identity("ADMIN", "DEMO-ADMIN")  # prototype identity; production binds this to a verified token
+    summary = app.run(dataset_version="v2.0.0")
 
     print("=" * 74)
     print("MEMBER 2 - DATA INGESTION & STORAGE DEMO (DS01..DS27 | EMP101..EMP104)")
@@ -71,30 +74,29 @@ def main() -> None:
     for ev in retry_or_dlq[:8]:
         print(f"  [{ev['stage']}] {ev['event_type']} ({ev['source_type']}) -> {ev['status']} | {ev['details']}")
 
-    print("\n--- Silver Parquet: Employee Scenarios Loaded (Pass) ---")
-    for emp in pipeline.silver.query_table("employees"):
+    print("\n--- Silver Parquet: Employee Scenarios Loaded (Pass) [via SecureDataAccessService] ---")
+    for emp in app.access.list_profiles(reader):
         print(
             f"  {emp['employee_id']} | {emp['scenario_type']} | "
             f"{emp['current_role']} -> {emp['target_role']} | "
             f"hrs={emp['weekly_learning_hours']} | existing={emp['existing_skills_json']}"
         )
 
-    print("\n--- Silver Parquet: Week-1 Unsaid & PoC Reconciliations ---")
+    print("\n--- Silver Parquet: Week-1 Unsaid & PoC Reconciliations [via SecureDataAccessService] ---")
     for eid in ("EMP101", "EMP103"):
-        bundle = pipeline.silver.get_employee_bundle(eid)
-        for rec in bundle["reconciliations"]:
+        for rec in app.access.get_reconciliations(reader, eid):
             print(
                 f"  {eid} | {rec['source_id']} ({rec['source_doc_type']}) -> "
                 f"{rec['reconciliation_status']} | ref={rec['formal_reference_id']} | skills={rec['inferred_skills_json']}"
             )
 
-    print("\n--- DuckDB OLAP: Shift Fairness Parity Cohort Summary ---")
-    for row in pipeline.olap.get_fairness_parity_by_shift():
+    print("\n--- DuckDB OLAP: Shift Fairness Parity Cohort Summary [authorised aggregate] ---")
+    for row in app.access.get_cohort_fairness(reader):
         print(f"  {row}")
 
-    print("\n--- ChromaDB Vector Search ('LangChain GCP Vertex AI PoC') ---")
-    for hit in pipeline.vector_store.search("LangChain GCP Vertex AI PoC", top_k=3):
-        print(f"  score={hit.score:.4f} | [{hit.source_id} / {hit.doc_type}] {hit.title}")
+    print("\n--- ChromaDB Vector Search ('LangChain GCP Vertex AI PoC', scoped to EMP103) ---")
+    for hit in app.access.search_documents(reader, "LangChain GCP Vertex AI PoC", employee_id="EMP103", top_k=3):
+        print(f"  score={hit['score']:.4f} | [{hit['source_id']} / {hit['doc_type']}] {hit['title']}")
 
 
 if __name__ == "__main__":

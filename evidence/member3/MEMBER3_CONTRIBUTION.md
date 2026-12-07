@@ -102,9 +102,9 @@ The quarantine store does not persist the raw record payload.
 
 The DLQ implementation avoids persisting raw payload snippets and potentially sensitive exception messages. It retains safe operational metadata and generic error descriptions.
 
-### Recovery limitation
+### Recovery
 
-Automated quarantine recovery and reprocessing are not implemented. A future recovery workflow should require authorized correction, retrieval of the original Bronze record, revalidation through the same quality gate, and an auditable Silver load.
+Controlled recovery is implemented in `src/quality_governance/recovery.py` (updated 2026-12-07): an ADMIN-authorised correction is applied to the original immutable Bronze record, the whole batch is revalidated through the same quality gate, Silver is loaded only after successful revalidation, and the audit trail links the original rejection codes to the recovery. See `docs/member3_README.md` §9 and `tests/test_member3_recovery_and_retention.py`.
 
 ## 6. Silver-layer integration
 
@@ -127,7 +127,7 @@ The quality-gate audit records:
 
 The audit design avoids persisting raw record payloads.
 
-The implementation follows privacy-conscious and DPDP-aligned design principles; it is not a certification of complete legal compliance. Formal RBAC enforcement has not been demonstrated.
+The implementation follows privacy-conscious and DPDP-aligned design principles; it is not a certification of complete legal compliance. RBAC is enforced at the Silver data-access boundary (see §11 limitations for the prototype identity caveat).
 
 ## 8. Testing and verification evidence
 
@@ -223,12 +223,12 @@ The integrated demonstration is historical evidence for run `RUN-70199bb8`, data
 
 ## 11. Known limitations and future improvements
 
-1. Automated quarantine recovery and reprocessing are not implemented.
+1. Quarantine recovery is implemented for the current Silver snapshot only; OLAP/vector rebuild after recovery is an orchestration step (`post_load_hook`).
 2. DS17 historical assessment records do not contain rubric ID/version fields, so historical assessment-to-rubric version validation cannot currently be verified.
-3. Formal RBAC enforcement has not been demonstrated. The implemented access-control module is a default-deny policy prototype and is not proof of enforcement at authenticated application/API boundaries.
+3. RBAC is enforced at the Silver data-access boundary by `SecureDataAccessService` (allow and deny paths integration-tested), but there is no real identity provider: `Identity` is a prototype seam, and consumers that read storage files directly bypass it.
 4. The implementation uses DPDP-aligned, privacy-conscious controls but does not establish complete legal compliance or certification.
-5. Record-level missing schedule/capacity validation does not by itself prove detection of a completely missing source feed. The source-completeness checker distinguishes NOT_REGISTERED, INGESTION_FAILED, EMPTY and PRESENT using an explicit expectation manifest, but operational integration with the actual ingestion workflow remains pending.
-6. Additional PII test coverage could include obfuscated values and additional formats.
+5. Source completeness (presence, failed, empty, stale, mandatory/optional) is integrated into the ingestion pipeline and its report is passed to the gate and downstream readiness checks. Expectations and freshness thresholds are prototype defaults pending business sign-off.
+6. PII detection is pattern/key based (email, phone, PAN, Aadhaar, DOB, address, passport, bank account, IFSC); obfuscated values, names in free text and non-Indian identifiers are not detected.
 7. All six actual DS04 competency records passed active JD-version comparison. Stale and unknown JD references are covered through synthetic tests rather than invalid records in the historical demonstration.
 8. Shared pipeline and end-to-end integration tests demonstrate combined system behaviour and should not all be attributed exclusively to Member 3.
 9. DS15 rubric structural validation is implemented, but historical DS17 assessment-to-rubric version traceability remains unavailable because the required source fields are missing.
@@ -260,3 +260,61 @@ The earlier complete repository regression execution completed with 29 tests pas
 The focused post-patch verification completed with 27 Member 3 tests passing, and Python syntax compilation passed for the changed modules. The complete repository regression suite was subsequently verified at 40 passing tests.
 
 The implementation demonstrates Member 3 quality, privacy and governance controls within the integrated assignment pipeline. RBAC remains a policy prototype, and source-completeness assessment still requires integration with the operational ingestion workflow.
+
+## Integrated Validation Evidence – 6 December 2026
+
+### Execution details
+
+- Integrated execution entry point: `python -m src.demo_member3`
+- Dataset version: `v2.0.0`
+- Run ID: `RUN-668f9a98`
+- Registered sources: 27
+- Successfully ingested sources: 27
+- Failed sources: 0
+- Bronze records: 78
+- Quarantined records: 5
+- DLQ events: 1
+- Vector-indexed chunks: 22
+
+### Quality gate and quarantine validation
+
+The Member 3 quality gate was executed through Member 2's ingestion pipeline.
+
+Five records associated with EMP104 were quarantined across DS01, DS02, DS05, DS07 and DS20.
+
+The quarantine decisions included missing required employee information and contradictory HR feedback. Quarantine propagation was applied to associated records for the affected employee.
+
+### PII detection and masking
+
+PII detection and masking were demonstrated on:
+- DS02 employee resume: Aadhaar, email, PAN and phone patterns.
+- DS05 interview feedback: email pattern.
+
+The audit metadata recorded the masked field paths without storing the raw payload in the inspected Member 3 audit event.
+
+### Silver-layer exclusion and lineage
+
+The integrated Silver validation confirmed:
+- EMP104 was absent from `employees.parquet`.
+- EMP104 had zero occurrences in the inspected Silver business datasets.
+- Five EMP104 lineage rows were retained with `silver_table=QUARANTINE` and `validation_status=QUARANTINE`.
+- The lineage dataset contained 78 records.
+- Two lineage records contained PII masking metadata.
+- The inspected lineage schema did not contain raw payload columns.
+
+The retained quarantine lineage records support traceability without loading the quarantined employee records into the Silver business tables.
+
+### Retry and Dead Letter Queue validation
+
+The ingestion audit demonstrated:
+- A transient DS20 ingestion failure recorded with status `RETRYING`.
+- A permanent ingestion failure recorded for `DLQ_SAMPLE`.
+- A subsequent `ROUTED_TO_DLQ` event with status `QUARANTINED_DLQ`.
+
+### Regression test evidence
+
+The latest reported full repository regression run completed with:
+
+`40 passed in 8.51s`
+
+This is the reported test result; it should not be interpreted as a new test execution performed during this documentation update.

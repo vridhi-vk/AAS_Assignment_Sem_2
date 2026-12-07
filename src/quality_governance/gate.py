@@ -12,128 +12,51 @@ from __future__ import annotations
 import copy
 import json
 import math
-import re
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from src.quality_governance.audit import safe_ref
+from src.quality_governance.feedback_conflicts import explicit_contradiction
+from src.quality_governance.privacy import (  # noqa: F401  (re-exported for backward compatibility)
+    AADHAAR_RE, EMAIL_RE, PAN_RE, PHONE_RE, PII_PATTERNS, SENSITIVE_KEYS, name_pattern, redact_text, scrub as _scrub,
+)
+from src.quality_governance.schedule_rules import (
+    SCHEDULE_SOURCES, validate_learning_hours, validate_schedule_record,
+)
+from src.quality_governance.schema_rules import (  # noqa: F401  (REQUIRED_FIELDS re-exported)
+    REQUIRED_FIELDS, is_missing as _is_missing, missing_required_fields, valid_iso_date as _valid_iso_date,
+    valid_timestamp as _valid_timestamp, validate_schema,
+)
+from src.quality_governance.source_completeness import SCHEDULE_FEEDS, unavailable_mandatory_feeds
+from src.quality_governance.versioning import JDVersionRegistry
 from src.storage.validation_contract import BronzeRecord, ValidationDecision
 from src.utils.audit_logger import utc_now_iso
 
 
+# Kept stable: downstream audit consumers and existing tests pin this identifier.
 GATE_VERSION = "member3-quality-gate-1.2.0"
+# Version of the rule catalogue (schema/version/privacy/conflict rules) applied by this gate.
+RULESET_VERSION = "m3-rules-2.0.0"
+SCHEMA_CONTRACT_VERSION = "2.0.0"
 
-# Source-level minimum fields from the actual DS01–DS27 feed contract.
-# These are intentionally source-specific; catalogue records and employee records
-# do not share one artificial universal schema.
-REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
-    "DS01": (
-        "record_id", "employee_id", "display_name", "scenario_type",
-        "current_role", "target_role", "existing_skills", "department",
-        "shift_pattern", "event_timestamp",
-    ),
-    "DS03": ("record_id", "jd_id", "jd_version", "role_title", "required_skills", "effective_from"),
-    "DS04": ("matrix_id", "jd_id", "jd_version", "competency_name", "required_level", "weight"),
-    "DS05": ("record_id", "employee_id", "feedback_type", "author_role", "raw_notes", "event_timestamp"),
-    "DS07": ("record_id", "employee_id", "cycle_name", "appraisal_rating", "event_timestamp"),
-    "DS08": ("record_id", "employee_id", "feedback_type", "author_role", "raw_notes", "event_timestamp"),
-    "DS09": ("delivery_id", "employee_id", "project_name", "role_in_project", "delivery_outcome", "completed_date"),
-    "DS12": ("stack_assignment_id", "employee_id", "current_stack", "target_stack", "target_delivery_date"),
-    "DS13": ("module_id", "module_title", "catalog_version", "skills_covered", "estimated_hours", "modality"),
-    "DS15": ("rubric_id", "module_id", "rubric_version", "practical_task_title", "pass_threshold_score", "criteria"),
-    "DS18": ("record_id", "employee_id", "event_type", "start_date", "end_date", "weekly_available_hours"),
-    "DS19": ("record_id", "employee_id", "event_type", "start_date", "end_date", "weekly_available_hours"),
-}
 
-EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
-PHONE_RE = re.compile(r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{9}(?!\d)")
-PAN_RE = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b", re.I)
-AADHAAR_RE = re.compile(r"(?<!\d)\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)")
+def _blocking(code: str) -> bool:
+    return code.startswith(BLOCKING_PREFIXES)
 
-PII_PATTERNS = (
-    ("EMAIL", EMAIL_RE),
-    ("PHONE", PHONE_RE),
-    ("PAN", PAN_RE),
-    ("AADHAAR", AADHAAR_RE),
+
+BLOCKING_PREFIXES = (
+    "PAYLOAD_", "MISSING_", "INVALID_", "NON_", "RECORD_ID_",
+    "TARGET_ROLE_", "PROMOTION_", "POC_", "JD_", "COMPETENCY_",
+    "FEEDBACK_", "CONTRADICTORY_", "SCHEDULE_", "APPROVED_LEAVE_",
+    "MALFORMED_EMPLOYEE_", "EMPLOYEE_PROFILE_", "RUBRIC_", "DUPLICATE_",
+    "GATE_",
 )
-SENSITIVE_KEYS = {
-    "display_name", "raw_notes", "reviewer_comments", "notes", "raw_content",
-    "positives", "improvement_areas", "strengths", "comments", "content",
-}
+# Review flags (REVIEW_REQUIRED:*) and PII masking notes are non-blocking: they yield WARN.
 
 
-def _is_missing(value: Any) -> bool:
-    return value is None or (isinstance(value, str) and not value.strip())
-
-
-def _scrub(value: Any, path: str = "$") -> tuple[Any, list[str], list[str]]:
-    """Recursively mask common PII in strings; return scrubbed value, paths, types."""
-    if isinstance(value, dict):
-        result = {}
-        paths: list[str] = []
-        types: list[str] = []
-        for key, child in value.items():
-            key_token = str(key).strip().lower()
-            keyed_pii = {
-                "email": "EMAIL", "email_address": "EMAIL", "personal_email": "EMAIL",
-                "phone": "PHONE", "mobile": "PHONE", "mobile_number": "PHONE",
-                "phone_number": "PHONE", "contact_number": "PHONE",
-                "pan": "PAN", "pan_number": "PAN",
-                "aadhaar": "AADHAAR", "aadhaar_number": "AADHAAR",
-            }
-            if key_token in keyed_pii and child is not None and str(child).strip():
-                kind = keyed_pii[key_token]
-                result[key] = f"[REDACTED_{kind}]"
-                paths.append(f"{path}.{key}")
-                types.append(kind)
-                continue
-            cleaned, child_paths, child_types = _scrub(child, f"{path}.{key}")
-            result[key] = cleaned
-            paths.extend(child_paths)
-            types.extend(child_types)
-        return result, paths, types
-    if isinstance(value, list):
-        result = []
-        paths: list[str] = []
-        types: list[str] = []
-        for idx, child in enumerate(value):
-            cleaned, child_paths, child_types = _scrub(child, f"{path}[{idx}]")
-            result.append(cleaned)
-            paths.extend(child_paths)
-            types.extend(child_types)
-        return result, paths, types
-    if not isinstance(value, str):
-        return value, [], []
-
-    cleaned = value
-    paths: list[str] = []
-    types: list[str] = []
-    for kind, pattern in PII_PATTERNS:
-        if pattern.search(cleaned):
-            cleaned = pattern.sub(f"[REDACTED_{kind}]", cleaned)
-            paths.append(path)
-            types.append(kind)
-    return cleaned, paths, types
-
-
-def _valid_iso_date(value: Any) -> bool:
-    if not isinstance(value, str):
-        return False
-    try:
-        date.fromisoformat(value[:10])
-        return True
-    except ValueError:
-        return False
-
-
-def _valid_timestamp(value: Any) -> bool:
-    if not isinstance(value, str):
-        return False
-    try:
-        datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return True
-    except ValueError:
-        return False
+def _blocking(code: str) -> bool:
+    return code.startswith(BLOCKING_PREFIXES)
 
 
 class Member3QualityGate:
@@ -144,20 +67,38 @@ class Member3QualityGate:
         self.metrics_version = metrics_version
         self.audit_path.parent.mkdir(parents=True, exist_ok=True)
 
-    def _audit(self, record: BronzeRecord, status: str, violations: list[str], pii_fields: list[str]) -> None:
+    def _audit(
+        self,
+        record: BronzeRecord,
+        status: str,
+        violations: list[str],
+        pii_fields: list[str],
+        context: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        # Backward-compatible fields first; additive governance fields below.
+        outcome = {"PASS": "ACCEPTED", "WARN": "ACCEPTED_WITH_REVIEW_FLAGS", "QUARANTINE": "REJECTED_TO_QUARANTINE"}
+        recovery = bool((context or {}).get("recovery_attempt"))
         event = {
             "timestamp": utc_now_iso(),
             "gate_version": GATE_VERSION,
+            "ruleset_version": RULESET_VERSION,
+            "schema_version": SCHEMA_CONTRACT_VERSION,
             "metrics_version": self.metrics_version,
+            "event_type": "RECORD_REPROCESSED" if recovery else "RECORD_VALIDATED",
+            "run_id": record.ingestion_run_id,
             "bronze_record_id": record.bronze_record_id,
             "record_id": record.record_id,
             "employee_id": record.employee_id,
+            "employee_ref": safe_ref(record.employee_id),
             "source_id": record.source_id,
             "dataset_version": record.dataset_version,
             "ingestion_run_id": record.ingestion_run_id,
             "payload_hash_sha256": record.payload_hash_sha256,
             "status": status,
             "violations": violations,
+            "violation_codes": violations,
+            "quarantine_decision": status == "QUARANTINE",
+            "processing_outcome": outcome.get(status, status),
             "pii_masked_fields": pii_fields,
             # Never write raw payload or PII values to the audit log.
         }
@@ -169,39 +110,77 @@ class Member3QualityGate:
         record: BronzeRecord,
         context: Optional[Dict[str, Any]] = None,
     ) -> ValidationDecision:
-        context = context or {}
+        """
+        Validate and scrub one Bronze record.
+
+        An unexpected internal failure never propagates raw payload content: the record is
+        quarantined with a content-free ``GATE_INTERNAL_ERROR:<ExceptionType>`` code.
+        """
+        try:
+            decision = self._evaluate(record, context or {})
+        except Exception as exc:  # noqa: BLE001 - fail closed, never leak payload via exception text
+            decision = ValidationDecision(
+                bronze_record_id=record.bronze_record_id,
+                status="QUARANTINE",
+                scrubbed_payload={},
+                violations=[f"GATE_INTERNAL_ERROR:{type(exc).__name__}"],
+                pii_masked_fields=[],
+                gate_version=GATE_VERSION,
+            )
+        self._audit(record, decision.status, decision.violations, decision.pii_masked_fields, context)
+        return decision
+
+    def _evaluate(
+        self,
+        record: BronzeRecord,
+        context: Dict[str, Any],
+    ) -> ValidationDecision:
         raw = copy.deepcopy(record.payload)
         violations: list[str] = []
-        scrubbed, pii_fields, pii_types = _scrub(raw)
+        owner_names: list[str] = []
+        if record.employee_id:
+            known = (context.get("employee_names") or {}).get(str(record.employee_id))
+            if known:
+                owner_names.append(known)
+            if isinstance(raw, dict) and isinstance(raw.get("display_name"), str):
+                owner_names.append(raw["display_name"])
+        scrubbed, pii_fields, pii_types = _scrub(raw, names=name_pattern(owner_names))
 
         # 1. Common envelope / payload integrity checks.
         if not isinstance(raw, dict):
             violations.append("PAYLOAD_NOT_OBJECT")
             raw = {}
             scrubbed = {}
-        for field in REQUIRED_FIELDS.get(record.source_id, ()):
-            if field not in raw or _is_missing(raw.get(field)):
-                violations.append(f"MISSING_REQUIRED_FIELD:{field}")
+        for field in missing_required_fields(
+            record.source_id, raw, include_silver_contract=bool(context.get("enforce_silver_contract"))
+        ):
+            violations.append(f"MISSING_REQUIRED_FIELD:{field}")
+        violations.extend(validate_schema(record.source_id, raw))
 
         if raw.get("record_id") is not None and str(raw["record_id"]) != record.record_id:
             violations.append("RECORD_ID_ENVELOPE_MISMATCH")
+
+        # Batch-level duplicate identifiers (both copies are held: neither is silently preferred).
+        for label, values in (context.get("duplicate_identifiers", {}).get(record.source_id, {}) or {}).items():
+            key = "|".join(str(raw.get(col)) for col in label.split("+"))
+            if key in values:
+                violations.append(f"DUPLICATE_IDENTIFIER:{label}")
+
+        as_of = context.get("as_of")
+        if isinstance(as_of, str):
+            as_of = date.fromisoformat(as_of[:10])
+        jd_registry: Optional[JDVersionRegistry] = context.get("jd_registry")
+        if jd_registry is None and context.get("active_jd_versions"):
+            jd_registry = JDVersionRegistry.from_active_pairs(context["active_jd_versions"])
 
         # 2. Domain/type/range checks for the feeds that drive employee journeys.
         if record.source_id == "DS01":
             scenario = raw.get("scenario_type")
             if scenario not in {"ONBOARDING", "PROMOTION", "POC_SHIFT", "MALFORMED", "HISTORICAL"}:
                 violations.append("INVALID_SCENARIO_TYPE")
-            hours = raw.get("weekly_learning_hours")
-            if hours is None or _is_missing(hours):
-                violations.append("MISSING_WEEKLY_LEARNING_CAPACITY")
-            else:
-                try:
-                    if isinstance(hours, bool):
-                        raise ValueError("boolean is not a learning-hour value")
-                    if not math.isfinite(float(hours)) or float(hours) < 0 or float(hours) > 168:
-                        violations.append("INVALID_WEEKLY_LEARNING_CAPACITY")
-                except (TypeError, ValueError):
-                    violations.append("NON_NUMERIC_WEEKLY_LEARNING_CAPACITY")
+            hours_blocking, hours_review = validate_learning_hours(raw.get("weekly_learning_hours"))
+            violations.extend(hours_blocking)
+            violations.extend(hours_review)
             # Canonical handoff requires target JD version for active journeys.
             if scenario in {"ONBOARDING", "PROMOTION", "POC_SHIFT"} and _is_missing(raw.get("source_version")):
                 violations.append("MISSING_SOURCE_VERSION")
@@ -219,12 +198,27 @@ class Member3QualityGate:
                 active_ids = {jd_id for jd_id, _version in active_jds}
                 if active_ids and raw["target_role_id"] not in active_ids:
                     violations.append("TARGET_ROLE_JD_NOT_FOUND")
+                elif active_ids and context.get("jd_registry") is not None and not _is_missing(
+                    raw.get("source_version")
+                ):
+                    # The employee journey must reference the in-force version of the target JD.
+                    for code in jd_registry.evaluate_reference(  # type: ignore[union-attr]
+                        raw["target_role_id"], raw.get("source_version"), as_of
+                    ):
+                        violations.append(code)
 
         if record.source_id == "DS03":
             if not isinstance(raw.get("required_skills"), list):
                 violations.append("JD_REQUIRED_SKILLS_NOT_ARRAY")
-            if raw.get("is_active") and not _valid_iso_date(raw.get("effective_from")):
+            if (
+                (not _is_missing(raw.get("effective_from")) or raw.get("is_active"))
+                and not _valid_iso_date(raw.get("effective_from"))
+            ):
                 violations.append("INVALID_JD_EFFECTIVE_DATE")
+            if jd_registry is not None and context.get("jd_registry") is not None:
+                for code in jd_registry.check_entry(str(raw.get("jd_id")), str(raw.get("jd_version"))):
+                    if code not in violations:
+                        violations.append(code)
 
         if record.source_id == "DS04":
             # Validate the competency matrix against the active JD catalogue.
@@ -244,6 +238,22 @@ class Member3QualityGate:
                 if not active_versions_for_jd:
                     violations.append("COMPETENCY_JD_NOT_FOUND")
                 elif jd_version not in active_versions_for_jd:
+                    violations.append("COMPETENCY_STALE_JD_VERSION")
+            if context.get("jd_registry") is not None and jd_registry is not None and (
+                context["jd_registry"].entries
+            ):
+                # Fine-grained reasons (missing / unknown / superseded / future-effective /
+                # ambiguous) from the central registry, in addition to the legacy codes above.
+                for code in jd_registry.evaluate_reference(raw.get("jd_id"), raw.get("jd_version"), as_of):
+                    if code == "JD_NOT_FOUND" and "COMPETENCY_JD_NOT_FOUND" in violations:
+                        continue
+                    if code not in violations:
+                        violations.append(code)
+                if (
+                    any(c in violations for c in ("JD_VERSION_SUPERSEDED", "JD_VERSION_INACTIVE", "JD_VERSION_UNKNOWN"))
+                    and "COMPETENCY_STALE_JD_VERSION" not in violations
+                    and "COMPETENCY_JD_NOT_FOUND" not in violations
+                ):
                     violations.append("COMPETENCY_STALE_JD_VERSION")
 
             try:
@@ -321,6 +331,18 @@ class Member3QualityGate:
                 ):
                     violations.append("INVALID_RUBRIC_CRITERIA_WEIGHTS")
 
+            # Approved rubric metadata is the source of truth: a non-empty rubric_version alone
+            # is not proof of validity. Enforced whenever the registry is supplied or required.
+            registry = context.get("rubric_registry")
+            if registry is not None:
+                for code in registry.evaluate(
+                    rubric_id, rubric_version, module_id, raw.get("designated_reviewer_role"), as_of
+                ):
+                    if code not in violations:
+                        violations.append(code)
+            elif context.get("rubric_registry_required"):
+                violations.append("RUBRIC_REGISTRY_UNAVAILABLE")
+
         if record.source_id in {"DS05", "DS07", "DS08"}:
             rating_key = "appraisal_rating" if record.source_id == "DS07" else "overall_rating"
             rating = raw.get(rating_key)
@@ -332,28 +354,20 @@ class Member3QualityGate:
                         violations.append("FEEDBACK_RATING_OUT_OF_RANGE")
                 except (TypeError, ValueError):
                     violations.append("NON_NUMERIC_FEEDBACK_RATING")
-            text = " ".join(str(raw.get(k, "")) for k in ("raw_notes", "reviewer_comments", "positives", "improvement_areas"))
-            upper = text.upper()
             # Explicit contradictory HR evidence in the supplied EMP104 fixture.
-            if "CONTRADICTION" in upper or ("DO_NOT_HIRE" in upper and rating_value is not None and rating_value >= 4):
+            if explicit_contradiction(raw, rating_value):
                 violations.append("CONTRADICTORY_HR_FEEDBACK")
+            # Cross-record / semantic conflicts are never auto-resolved: flag for human review with
+            # provenance (record ids) in the review queue; no reviewer view is chosen or dropped.
+            for finding in (context.get("feedback_conflicts", {}) or {}).get(record.record_id, []):
+                code = finding.code()
+                if code not in violations:
+                    violations.append(code)
 
-        if record.source_id in {"DS18", "DS19"}:
-            start, end = raw.get("start_date"), raw.get("end_date")
-            if not _valid_iso_date(start) or not _valid_iso_date(end):
-                violations.append("INVALID_SCHEDULE_DATE")
-            elif end < start:
-                violations.append("SCHEDULE_END_BEFORE_START")
-            try:
-                if isinstance(raw.get("weekly_available_hours"), bool):
-                    raise ValueError("boolean is not an hours value")
-                hours = float(raw.get("weekly_available_hours"))
-                if not 0 <= hours <= 168:
-                    violations.append("INVALID_AVAILABLE_HOURS")
-                if raw.get("event_type") == "APPROVED_LEAVE" and hours != 0:
-                    violations.append("APPROVED_LEAVE_HAS_NONZERO_CAPACITY")
-            except (TypeError, ValueError):
-                violations.append("INVALID_AVAILABLE_HOURS")
+        if record.source_id in SCHEDULE_SOURCES:
+            schedule_blocking, schedule_review = validate_schedule_record(record.source_id, raw)
+            violations.extend(c for c in schedule_blocking if c not in violations)
+            violations.extend(c for c in schedule_review if c not in violations)
 
         if record.source_id == "DS12":
             start = raw.get("start_date")
@@ -368,21 +382,22 @@ class Member3QualityGate:
         if record.employee_id and str(record.employee_id) in quarantined_employee_ids:
             violations.append("EMPLOYEE_PROFILE_QUARANTINED")
 
+        # 3b. Missing mandatory schedule feeds must not be silently read as zero/unrestricted
+        # availability: employee profiles are flagged for review so downstream consumers can see it.
+        if record.source_id == "DS01":
+            unavailable = unavailable_mandatory_feeds(context.get("source_completeness"), SCHEDULE_FEEDS)
+            if unavailable:
+                violations.append("REVIEW_REQUIRED:MANDATORY_SOURCE_UNAVAILABLE:" + ",".join(unavailable))
+
         # 4. PII is masked before any downstream consumer. PII alone is a WARN,
         # unless another blocking issue (e.g. EMP104 contradiction) requires quarantine.
         if pii_types:
             violations.append("PII_DETECTED_AND_MASKED:" + ",".join(sorted(set(pii_types))))
 
-        blocking_prefixes = (
-            "PAYLOAD_", "MISSING_", "INVALID_", "NON_", "RECORD_ID_",
-            "TARGET_ROLE_", "PROMOTION_", "POC_", "JD_", "COMPETENCY_",
-            "FEEDBACK_", "CONTRADICTORY_", "SCHEDULE_", "APPROVED_LEAVE_",
-            "MALFORMED_EMPLOYEE_", "EMPLOYEE_PROFILE_", "RUBRIC_", "DUPLICATE_RUBRIC_",
-        )
-        blocking = [v for v in violations if v.startswith(blocking_prefixes)]
+        blocking = [v for v in violations if _blocking(v)]
         status = "QUARANTINE" if blocking else ("WARN" if violations else "PASS")
 
-        decision = ValidationDecision(
+        return ValidationDecision(
             bronze_record_id=record.bronze_record_id,
             status=status,
             scrubbed_payload=scrubbed,
@@ -390,5 +405,3 @@ class Member3QualityGate:
             pii_masked_fields=sorted(set(pii_fields)),
             gate_version=GATE_VERSION,
         )
-        self._audit(record, status, violations, decision.pii_masked_fields)
-        return decision

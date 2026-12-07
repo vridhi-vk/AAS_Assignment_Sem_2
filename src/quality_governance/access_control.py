@@ -3,13 +3,22 @@ from dataclasses import dataclass
 
 ROLE_RESOURCE_ACCESS = {
     "EMPLOYEE": {"own_profile", "own_learning_plan", "own_schedule"},
-    "MANAGER": {"team_profile", "team_learning_plan", "interview_notes", "team_schedule"},
-    "LD_PARTNER": {"team_profile", "team_learning_plan", "competency_catalogue", "rubric_templates"},
+    "MANAGER": {"team_profile", "team_learning_plan", "interview_notes", "team_schedule", "promotion_data"},
+    "LD_PARTNER": {"team_profile", "team_learning_plan", "competency_catalogue", "rubric_templates",
+                   "analytics_aggregate"},
     "SME_REVIEWER": {"assigned_assessment", "rubric_templates", "competency_catalogue"},
     "ADMIN": {"own_profile", "own_learning_plan", "own_schedule", "team_profile",
-              "team_learning_plan", "interview_notes", "team_schedule",
-              "competency_catalogue", "rubric_templates", "assigned_assessment", "audit_metadata"},
+              "team_learning_plan", "interview_notes", "team_schedule", "promotion_data",
+              "competency_catalogue", "rubric_templates", "assigned_assessment", "audit_metadata",
+              "quarantine_recovery", "analytics_aggregate", "feedback_review", "data_retention",
+              "employee_erasure"},
 }
+
+# Resources that carry highly restricted HR data (interview / promotion evidence).
+HIGHLY_RESTRICTED_RESOURCES = frozenset({"interview_notes", "promotion_data"})
+# Resources that are not scoped to one employee.
+NON_SUBJECT_RESOURCES = frozenset({"competency_catalogue", "rubric_templates", "audit_metadata", "quarantine_recovery",
+                                   "analytics_aggregate", "feedback_review", "data_retention", "employee_erasure"})
 
 @dataclass(frozen=True)
 class AccessRequest:
@@ -22,9 +31,16 @@ class AccessRequest:
 
 def authorize(request: AccessRequest) -> bool:
     """Authorize only explicitly permitted role/resource/subject combinations."""
+    if not isinstance(request.role, str) or not isinstance(request.resource, str):
+        return False
     role, resource = request.role.strip().upper(), request.resource.strip().lower()
+    if not role or not resource:
+        return False
     if resource not in ROLE_RESOURCE_ACCESS.get(role, set()):
         return False
+    if resource in NON_SUBJECT_RESOURCES:
+        # Catalogue/admin resources are not tied to an employee; role membership is sufficient.
+        return True
     if role == "EMPLOYEE":
         return bool(request.actor_employee_id and request.actor_employee_id == request.subject_employee_id)
     if role == "MANAGER":

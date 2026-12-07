@@ -1,11 +1,19 @@
 ﻿Member 3 Regression Test Evidence
 
-Date: 2026-12-06
+Date: 2026-12-07
 Command: python -m pytest -q
 
-........................................ [100%]
-40 passed in 7.91s
+Run A (clean virtual environment built from requirements.txt; Python 3.14.7, pytest 9.2.0, pandas 2.3.3, duckdb 2.0.1, chromadb 1.5.9, pyarrow 26.0.1, numpy 2.5.5):
+  266 passed, 1 warning in 131.11s
+
+Run B (system environment; Python 3.14.7, pytest 9.2.0, pandas 3.1.2, duckdb 2.0.1, chromadb 1.5.9, pyarrow 26.0.1):
+  266 passed, 1 warning in 134.48s
+
+Warning (both runs): chromadb DeprecationWarning (asyncio.iscoroutinefunction) from a third-party package.
 
 Status: PASS
-Scope: Complete repository regression suite.
-Note: The result includes shared integration tests and is not attributed exclusively to Member 3.
+Scope: Complete repository regression suite, 266 collected tests (263 from the previous hardening pass + 3 final-pass tests in tests/test_member3_read_boundary.py: composition root seals every store, row-scoped list/reconciliation reads with default deny, composition root rejects unsealed stores).
+Breakdown (previous passes): Member 2 / shared = 7; Member 3 original (first 40-test baseline minus shared) = 33; Member 3 completion pass = 173; Member 3 hardening pass = 50 (read_boundary 12, lifecycle 12, privacy +12, feedback_conflicts +6, versioning +8); final pass = +3.
+Change to an existing test: the architectural guard test_no_application_module_reads_stores_directly no longer allow-lists demo_member2.py (stricter, because that demo now reads through SecureDataAccessService). No assertion was weakened.
+Note: shared integration tests are not attributed exclusively to Member 3.
+
