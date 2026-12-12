@@ -1,0 +1,65 @@
+[
+  {
+    "feature_id": "FEAT-101",
+    "employee_id": "EMP101",
+    "scenario_type": "onboarding",
+    "dataset_version": "ds-001",
+    "feature_version": "1.0.0",
+    "as_of_timestamp": "2026-12-05T03:30:00Z",
+    "skill_match_rate": 0.4,
+    "missing_skill_count": 3,
+    "skill_gaps": [
+      {"skill_id": "SK-ML", "current_level": 0, "required_level": 3, "gap": 3, "priority": "critical", "source_record_ids": ["REC-JD-101", "REC-SK-101"]},
+      {"skill_id": "SK-GIT", "current_level": 0, "required_level": 3, "gap": 3, "priority": "high", "source_record_ids": ["REC-JD-101", "REC-SK-101"]},
+      {"skill_id": "SK-DOCKER", "current_level": 0, "required_level": 3, "gap": 3, "priority": "normal", "source_record_ids": ["REC-JD-101", "REC-SK-101"]}
+    ],
+    "unknown_skill_ids": [],
+    "weekly_available_learning_hours": 6,
+    "ramp_up_urgency": "normal",
+    "high_load_windows": [],
+    "prerequisite_order": ["MOD-STATS", "MOD-ML"],
+    "source_record_ids": ["REC-JD-101", "REC-SK-101"]
+  },
+  {
+    "feature_id": "FEAT-102",
+    "employee_id": "EMP102",
+    "scenario_type": "promotion",
+    "dataset_version": "ds-001",
+    "feature_version": "1.0.0",
+    "as_of_timestamp": "2026-12-05T03:30:00Z",
+    "skill_match_rate": 0.5,
+    "missing_skill_count": 3,
+    "skill_gaps": [
+      {"skill_id": "SK-SYSTEM-DESIGN", "current_level": 2, "required_level": 4, "gap": 2, "priority": "critical", "source_record_ids": ["REC-JD-102", "REC-SK-102"]},
+      {"skill_id": "SK-LEADERSHIP", "current_level": 1, "required_level": 3, "gap": 2, "priority": "high", "source_record_ids": ["REC-JD-102", "REC-SK-102"]},
+      {"skill_id": "SK-CLOUD", "current_level": 1, "required_level": 3, "gap": 2, "priority": "normal", "source_record_ids": ["REC-JD-102", "REC-SK-102"]}
+    ],
+    "unknown_skill_ids": [],
+    "weekly_available_learning_hours": 8,
+    "ramp_up_urgency": "normal",
+    "high_load_windows": [],
+    "prerequisite_order": ["MOD-CLOUD", "MOD-SYSDESIGN"],
+    "source_record_ids": ["REC-JD-102", "REC-SK-102"]
+  },
+  {
+    "feature_id": "FEAT-103",
+    "employee_id": "EMP103",
+    "scenario_type": "poc_shift",
+    "dataset_version": "ds-001",
+    "feature_version": "1.0.0",
+    "as_of_timestamp": "2026-12-05T03:30:00Z",
+    "skill_match_rate": 0.25,
+    "missing_skill_count": 3,
+    "skill_gaps": [
+      {"skill_id": "SK-PYTHON", "current_level": 1, "required_level": 3, "gap": 2, "priority": "critical", "source_record_ids": ["REC-JD-103", "REC-SK-103"]},
+      {"skill_id": "SK-LANGCHAIN", "current_level": 0, "required_level": 3, "gap": 3, "priority": "critical", "source_record_ids": ["REC-POC-103", "REC-SK-103"]},
+      {"skill_id": "SK-GCP", "current_level": 0, "required_level": 3, "gap": 3, "priority": "high", "source_record_ids": ["REC-POC-103", "REC-SK-103"]}
+    ],
+    "unknown_skill_ids": [],
+    "weekly_available_learning_hours": 6,
+    "ramp_up_urgency": "critical",
+    "high_load_windows": [],
+    "prerequisite_order": ["MOD-PY-BRIDGE", "MOD-LANGCHAIN"],
+    "source_record_ids": ["REC-JD-103", "REC-POC-103", "REC-SK-103"]
+  }
+]

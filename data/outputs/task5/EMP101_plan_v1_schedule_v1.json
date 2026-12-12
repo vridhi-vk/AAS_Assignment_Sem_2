@@ -1,0 +1,186 @@
+{
+  "plan_id": "PLAN-37fbb336-13f1-56d9-9879-d16f4e7acc55",
+  "plan_version": 1,
+  "employee_id": "EMP101",
+  "scenario_type": "onboarding",
+  "feature_id": "FEAT-101",
+  "lineage_id": "LIN-37fbb336-13f1-56d9-9879-d16f4e7acc55",
+  "approval_status": "draft",
+  "schedule_version": 1,
+  "modules": [
+    {
+      "module_id": "MOD-STATS",
+      "module_version": "1.0",
+      "order": 1,
+      "skill_ids": [
+        "SK-STATS"
+      ],
+      "duration_hours": 4,
+      "prerequisite_module_ids": [],
+      "source_record_ids": [
+        "REC-JD-101",
+        "REC-SK-101"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-STATS",
+        "rubric_version": "1.0",
+        "task": "Analyse a provided dataset and report descriptive statistics and a hypothesis test",
+        "deliverable": "Notebook with analysis and a one-page summary",
+        "criteria": [
+          {
+            "criterion_id": "C1",
+            "description": "Correct descriptive statistics",
+            "weight": 0.5
+          },
+          {
+            "criterion_id": "C2",
+            "description": "Valid hypothesis test and interpretation",
+            "weight": 0.5
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewer_id": "SME-01"
+      },
+      "planned_start": "2026-12-07",
+      "planned_end": "2026-12-10",
+      "evaluation_date": "2026-12-10",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "prerequisite_of:MOD-ML"
+    },
+    {
+      "module_id": "MOD-ML",
+      "module_version": "1.0",
+      "order": 2,
+      "skill_ids": [
+        "SK-ML"
+      ],
+      "duration_hours": 12,
+      "prerequisite_module_ids": [
+        "MOD-STATS"
+      ],
+      "source_record_ids": [
+        "REC-JD-101",
+        "REC-SK-101"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-ML",
+        "rubric_version": "1.0",
+        "task": "Build and evaluate a classifier on a provided dataset",
+        "deliverable": "Code repository and a 10-minute demo",
+        "criteria": [
+          {
+            "criterion_id": "C1",
+            "description": "Working, reproducible model",
+            "weight": 0.4
+          },
+          {
+            "criterion_id": "C2",
+            "description": "Sound evaluation without leakage",
+            "weight": 0.4
+          },
+          {
+            "criterion_id": "C3",
+            "description": "Clear communication of results",
+            "weight": 0.2
+          }
+        ],
+        "pass_threshold": 75,
+        "reviewer_id": "SME-01"
+      },
+      "planned_start": "2026-12-10",
+      "planned_end": "2026-12-24",
+      "evaluation_date": "2026-12-24",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-ML"
+    },
+    {
+      "module_id": "MOD-GIT",
+      "module_version": "1.0",
+      "order": 3,
+      "skill_ids": [
+        "SK-GIT"
+      ],
+      "duration_hours": 4,
+      "prerequisite_module_ids": [],
+      "source_record_ids": [
+        "REC-JD-101",
+        "REC-SK-101"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-GIT",
+        "rubric_version": "1.0",
+        "task": "Complete a branching, pull-request and merge-conflict exercise",
+        "deliverable": "Repository history with a reviewed pull request",
+        "criteria": [
+          {
+            "criterion_id": "C1",
+            "description": "Clean branching and commit history",
+            "weight": 0.5
+          },
+          {
+            "criterion_id": "C2",
+            "description": "Conflict resolved correctly",
+            "weight": 0.5
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewer_id": "SME-01"
+      },
+      "planned_start": "2026-12-24",
+      "planned_end": "2026-12-29",
+      "evaluation_date": "2026-12-29",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-GIT;prerequisite_of:MOD-DOCKER"
+    },
+    {
+      "module_id": "MOD-DOCKER",
+      "module_version": "1.0",
+      "order": 4,
+      "skill_ids": [
+        "SK-DOCKER"
+      ],
+      "duration_hours": 6,
+      "prerequisite_module_ids": [
+        "MOD-GIT"
+      ],
+      "source_record_ids": [
+        "REC-JD-101",
+        "REC-SK-101"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-DOCKER",
+        "rubric_version": "1.0",
+        "task": "Containerise a sample service with a multi-stage Dockerfile",
+        "deliverable": "Dockerfile, image and run instructions",
+        "criteria": [
+          {
+            "criterion_id": "C1",
+            "description": "Image builds and runs",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "C2",
+            "description": "Image size and security hygiene",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 70,
+        "reviewer_id": "SME-01"
+      },
+      "planned_start": "2026-12-29",
+      "planned_end": "2027-01-05",
+      "evaluation_date": "2027-01-05",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-DOCKER"
+    }
+  ],
+  "schedule_start": "2026-12-07",
+  "target_deadline": null,
+  "feasible": true,
+  "warnings": [],
+  "rule_version": "1.0"
+}

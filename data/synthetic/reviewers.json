@@ -1,0 +1,25 @@
+[
+  {
+    "reviewer_id": "SME-01",
+    "role": "sme",
+    "skill_ids": ["SK-STATS", "SK-ML", "SK-GIT", "SK-DOCKER", "SK-PYTHON", "SK-LANGCHAIN"],
+    "available_windows": [
+      {"start_at": "2026-12-01T00:00:00Z", "end_at": "2027-03-31T00:00:00Z"}
+    ]
+  },
+  {
+    "reviewer_id": "SME-02",
+    "role": "sme",
+    "skill_ids": ["SK-CLOUD", "SK-SYSTEM-DESIGN", "SK-GCP", "SK-PYTHON"],
+    "available_windows": [
+      {"start_at": "2026-12-01T00:00:00Z", "end_at": "2026-12-23T18:30:00Z"},
+      {"start_at": "2026-12-28T18:30:00Z", "end_at": "2027-03-31T00:00:00Z"}
+    ]
+  },
+  {
+    "reviewer_id": "MGR-001",
+    "role": "manager",
+    "skill_ids": ["SK-LEADERSHIP", "SK-SYSTEM-DESIGN"],
+    "available_windows": []
+  }
+]
