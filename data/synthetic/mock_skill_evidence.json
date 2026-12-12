@@ -1,0 +1,17 @@
+[
+  {"evidence_id": "EV-101-1", "employee_id": "EMP101", "skill_id": "SK-PYTHON", "proficiency": 3, "observed_at": "2026-11-20T00:00:00Z", "available_at": "2026-11-20T00:00:00Z", "source_record_id": "REC-SK-101"},
+  {"evidence_id": "EV-101-2", "employee_id": "EMP101", "skill_id": "SK-SQL", "proficiency": 3, "observed_at": "2026-11-20T00:00:00Z", "available_at": "2026-11-20T00:00:00Z", "source_record_id": "REC-SK-101"},
+
+  {"evidence_id": "EV-102-1", "employee_id": "EMP102", "skill_id": "SK-PYTHON", "proficiency": 4, "observed_at": "2026-06-30T00:00:00Z", "available_at": "2026-07-05T00:00:00Z", "source_record_id": "REC-SK-102"},
+  {"evidence_id": "EV-102-2", "employee_id": "EMP102", "skill_id": "SK-SQL", "proficiency": 3, "observed_at": "2026-06-30T00:00:00Z", "available_at": "2026-07-05T00:00:00Z", "source_record_id": "REC-SK-102"},
+  {"evidence_id": "EV-102-3", "employee_id": "EMP102", "skill_id": "SK-REST", "proficiency": 4, "observed_at": "2026-06-30T00:00:00Z", "available_at": "2026-07-05T00:00:00Z", "source_record_id": "REC-SK-102"},
+  {"evidence_id": "EV-102-4", "employee_id": "EMP102", "skill_id": "SK-SYSTEM-DESIGN", "proficiency": 2, "observed_at": "2026-06-30T00:00:00Z", "available_at": "2026-07-05T00:00:00Z", "source_record_id": "REC-SK-102"},
+  {"evidence_id": "EV-102-5", "employee_id": "EMP102", "skill_id": "SK-LEADERSHIP", "proficiency": 1, "observed_at": "2026-06-30T00:00:00Z", "available_at": "2026-07-05T00:00:00Z", "source_record_id": "REC-SK-102"},
+  {"evidence_id": "EV-102-6", "employee_id": "EMP102", "skill_id": "SK-CLOUD", "proficiency": 1, "observed_at": "2026-06-30T00:00:00Z", "available_at": "2026-07-05T00:00:00Z", "source_record_id": "REC-SK-102"},
+  {"evidence_id": "EV-102-FUTURE", "employee_id": "EMP102", "skill_id": "SK-LEADERSHIP", "proficiency": 4, "observed_at": "2027-03-01T00:00:00Z", "available_at": "2027-03-05T00:00:00Z", "source_record_id": "REC-FUTURE-102"},
+
+  {"evidence_id": "EV-103-1", "employee_id": "EMP103", "skill_id": "SK-CSHARP", "proficiency": 4, "observed_at": "2026-10-31T00:00:00Z", "available_at": "2026-11-01T00:00:00Z", "source_record_id": "REC-SK-103"},
+  {"evidence_id": "EV-103-2", "employee_id": "EMP103", "skill_id": "SK-DOTNET", "proficiency": 4, "observed_at": "2026-10-31T00:00:00Z", "available_at": "2026-11-01T00:00:00Z", "source_record_id": "REC-SK-103"},
+  {"evidence_id": "EV-103-3", "employee_id": "EMP103", "skill_id": "SK-SQL", "proficiency": 3, "observed_at": "2026-10-31T00:00:00Z", "available_at": "2026-11-01T00:00:00Z", "source_record_id": "REC-SK-103"},
+  {"evidence_id": "EV-103-4", "employee_id": "EMP103", "skill_id": "SK-PYTHON", "proficiency": 1, "observed_at": "2026-10-31T00:00:00Z", "available_at": "2026-11-01T00:00:00Z", "source_record_id": "REC-SK-103"}
+]
