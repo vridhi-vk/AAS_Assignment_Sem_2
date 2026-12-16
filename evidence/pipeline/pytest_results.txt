@@ -1,6 +1,11 @@
 Recorded after the code-review fixes (see docs/REVIEW_FIXES.md). Command: python -m pytest -q
 
---- Python 3.13
+--- Python 3.14.1 (current, recorded 2026-12-16; Task 5 + Task 6 integrated)
+Python 3.14.1 (.venv)
+473 passed, 1 warning in 230.30s (0:03:50)
+(the 1 warning is a DeprecationWarning from chromadb telemetry: asyncio.iscoroutinefunction)
+
+--- Earlier run, kept for history: Python 3.13
 Python 3.13.18
 419 passed in 78.51s (0:01:18)
 
