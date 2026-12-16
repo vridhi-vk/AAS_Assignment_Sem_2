@@ -175,6 +175,7 @@ CREATE TABLE IF NOT EXISTS sme_reviewer_directory (
     display_name         TEXT NOT NULL,
     specialty_domain     TEXT NOT NULL,
     department           TEXT NOT NULL,
+    reviewer_role        TEXT NOT NULL DEFAULT 'SME_ASSESSOR',
     dataset_version      TEXT NOT NULL
 );
 

@@ -324,10 +324,16 @@ def stage_observability(ctx: FlowContext) -> Dict[str, Any]:
     )
     previous = load_manifests(ctx.project_root)
     comparison = compare_manifests(previous[-1], manifest) if previous else None
+    revisions_per_employee: Dict[str, int] = {}
+    for event in events:
+        if event.get("revision_status") in {"pending_review", "infeasible"}:
+            emp = event["employee_id"]
+            revisions_per_employee[emp] = revisions_per_employee.get(emp, 0) + 1
     triggers = evaluate_drift(
         DriftThresholds.from_config(config),
         plans=generation["plans"], events=events,
         version_changes=comparison["changed_versions"] if comparison else None,
+        revisions_per_employee=revisions_per_employee,
     )
     append_manifest(ctx.project_root, manifest)
     plan_ids = {emp: row["plan_id"] for emp, row in generation["plans"].items()}
@@ -383,6 +389,7 @@ def run_flow(
     generate_data: bool = False,
     save_evidence: bool = False,
     demo_failures: bool = False,
+    inject_failure: Optional[str] = None,
     stages: Optional[Sequence[StageSpec]] = None,
     debug: bool = False,
 ) -> Dict[str, Any]:
@@ -418,6 +425,8 @@ def run_flow(
         log.log(spec.name, "STAGE_STARTED", "RUNNING", details={"owner": spec.owner})
         t0 = time.perf_counter()
         try:
+            if spec.name == inject_failure:
+                raise StageFailed(f"injected failure at '{spec.name}' (--inject-failure)")
             output = spec.run(ctx) or {}
         except Exception as exc:  # a stage must never take the runner down; it is recorded and the flow stops
             duration = round(time.perf_counter() - t0, 3)
@@ -525,6 +534,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--generate-data", action="store_true",
                         help="Create the synthetic DS01-DS27 dataset if data/raw_sources is empty.")
     parser.add_argument("--save-evidence", action="store_true", help="Also write evidence/pipeline/*.json.")
+    parser.add_argument("--inject-failure", choices=[s.name for s in DEFAULT_STAGES], default=None,
+                        help="Force the named stage to fail (failure-recovery demo). Downstream stages are SKIPPED "
+                             "and the run exits 1. Re-running without this flag is a safe replay.")
     parser.add_argument("--debug", action="store_true", help="Print the traceback of a failed stage.")
     parser.add_argument("--demo-failures", action="store_true",
                         help="Also inject a simulated transient DS20 outage (retried) and a corrupt feed (dead-letter "
@@ -535,7 +547,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         report = run_flow(
             args.project_root, dataset_version=args.dataset_version, as_of=args.as_of,
             generate_data=args.generate_data, save_evidence=args.save_evidence, debug=args.debug,
-            demo_failures=args.demo_failures,
+            demo_failures=args.demo_failures, inject_failure=args.inject_failure,
         )
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)

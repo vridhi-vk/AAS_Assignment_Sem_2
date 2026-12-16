@@ -269,5 +269,6 @@ def generate_rubrics(plan: Plan, clean: CleanBundle) -> Plan:
             criteria=copy.deepcopy(template.criteria),
             pass_threshold=template.pass_threshold,
             reviewer_id=reviewer.reviewer_id if reviewer else None,
+            reviewer_role=template.reviewer_role,
         )
     return result

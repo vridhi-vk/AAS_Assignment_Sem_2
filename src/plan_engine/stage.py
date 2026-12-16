@@ -42,6 +42,23 @@ def build_plan_service(
     )
 
 
+def _evaluation_row(module: Any) -> Dict[str, Any]:
+    """One module's post-training evaluation criteria, as recorded in the flow report."""
+    rubric = module.rubric
+    return {
+        "module_id": module.module_id,
+        "order": module.order,
+        "evaluation_date": module.evaluation_date,
+        "rubric_id": rubric.rubric_id if rubric else None,
+        "rubric_version": rubric.rubric_version if rubric else None,
+        "task": rubric.task if rubric else None,
+        "deliverable": rubric.deliverable if rubric else None,
+        "pass_threshold": rubric.pass_threshold if rubric else None,
+        "reviewer_role": rubric.reviewer_role if rubric else None,
+        "reviewer_id": (rubric.reviewer_id or "NO_AUTHORISED_REVIEWER") if rubric else None,
+    }
+
+
 def generate_plans(
     service: LearningPlanService, employee_ids: Sequence[str], as_of: datetime, *, latency_max_seconds: float = 30.0
 ) -> Dict[str, Any]:
@@ -64,6 +81,7 @@ def generate_plans(
             "created": result.created,
             "feasible": plan.feasible,
             "modules": [m.module_id for m in sorted(plan.modules, key=lambda m: m.order)],
+            "evaluation": [_evaluation_row(m) for m in sorted(plan.modules, key=lambda m: m.order)],
             "warnings": list(plan.warnings),
             "schedule_start": plan.schedule_start,
             "target_end": max((m.planned_end for m in plan.modules if m.planned_end), default=None),

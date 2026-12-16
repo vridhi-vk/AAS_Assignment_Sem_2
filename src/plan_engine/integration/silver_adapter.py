@@ -9,8 +9,8 @@ Assumptions (also listed in docs/member5_integration.md):
   A1. Silver modules carry no target level. A module is assumed to teach each of its skills up to the highest level
       any DS04 row requires for that skill (``DEFAULT_REQUIRED_LEVEL`` when none does).
   A2. DS15 reviewer roles are REPORTING_MANAGER, SME_ASSESSOR and POC_LEAD. Managers come from DS01 ``manager_id``,
-      SMEs from DS16 (skills parsed from ``specialty_domain``). No directory lists POC leads, so those modules get a
-      ``NO_AUTHORISED_REVIEWER`` warning for a human to resolve instead of an invented reviewer.
+      SMEs and POC leads from DS16 (``reviewer_role``; skills parsed from ``specialty_domain``). If no eligible POC lead
+      exists, those modules get a ``NO_AUTHORISED_REVIEWER`` warning for a human to resolve instead of an invented reviewer.
   A3. DS23 rows are live schedule-change events: they are never part of the baseline calendar, they are delivered
       to the schedule listener. Any other signal newer than ``as_of`` is treated the same way.
   A4. An unverified skill (``unknown_skill_ids``) is never silently 0 and never silently satisfied: the plan carries
@@ -293,7 +293,7 @@ class SilverPlanningAdapter:
         reviewers = [
             Reviewer(
                 reviewer_id=str(s["sme_id"]),
-                role="SME_ASSESSOR",
+                role=str(s.get("reviewer_role") or "SME_ASSESSOR"),
                 skill_ids=sorted(
                     skill_id(n)
                     for n in known_skills

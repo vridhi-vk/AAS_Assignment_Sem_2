@@ -1,4 +1,4 @@
-# Python 3.11+. Prefect / Streamlit are planned for Tasks 5-6 and are not needed to run the current code.
+# Reference runtime: Python 3.14.1. Prefect / Streamlit are planned for Tasks 5-6 and are not needed to run the current code.
 pandas>=2.3,<3
 pyyaml
 pytest

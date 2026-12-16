@@ -62,8 +62,17 @@ members only through `secure_access`, `composition`, `GovernedFeatureAccess` and
 - Features come from M4 (`GovernedFeatureAccess.get_features_as_of`); no feature means `NO_FEATURES_AT_AS_OF` and no plan.
 - Skill gaps, priorities, unverified skills, prerequisite order and baseline weekly hours are taken from the M4 record as is.
   Skills M4 cannot verify become `UNVERIFIED_SKILL_REVIEW_REQUIRED:<skill>` warnings, not guessed levels.
-- Reviewers: reporting manager from DS01 `manager_id` (`REPORTING_MANAGER`); SMEs from DS16 (`SME_ASSESSOR`). There is no
-  `POC_LEAD` directory, so those modules carry `NO_AUTHORISED_REVIEWER`.
+- Reviewers: reporting manager from DS01 `manager_id` (`REPORTING_MANAGER`); DS16 rows give the reviewer role through
+  `reviewer_role` (`SME_ASSESSOR` or `POC_LEAD`, default `SME_ASSESSOR`). DS16 `POC-01` (HARIPRIYA GALLA) is the `POC_LEAD`
+  for rubrics that need one, such as MOD-PY-301 and MOD-LANG-302.
+- POC reviewer fallback: if a rubric needs a `POC_LEAD` and no eligible one exists, the plan is still generated with
+  `reviewer_id` null and the warning `NO_AUTHORISED_REVIEWER:<module_id>`. No reviewer is invented, and the warning does not
+  block generation or scheduling. A human must assign a POC lead before the plan is approved. The warning is no longer
+  raised for MOD-PY-301 and MOD-LANG-302 while the DS16 `POC_LEAD` row is present. `POC-01` is a placeholder record:
+  specialty and department are to be confirmed.
+- Stale drafts: plan IDs are deterministic and `create_draft_plan` returns the stored plan for an existing `plan_id` and
+  version. Reviewer changes therefore do not reach drafts that were already stored. The draft reset is a manual step that
+  needs a backup first (see `docs/REPRODUCIBILITY.md`). Code-level draft refresh is not implemented.
 - Availability: M3 `get_planning_context` supplies schedule signals. DS23 live events (and any signal newer than `as_of`) are
   pending events; the rest become leave windows or capacity overrides.
 

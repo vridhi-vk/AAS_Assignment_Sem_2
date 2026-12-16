@@ -1,0 +1,156 @@
+{
+  "thresholds": {
+    "new_unverified_skills_max": 8,
+    "schedule_slippage_rate_max": 0.3,
+    "recurrent_slippage_events_per_employee_max": 2,
+    "plan_relevance_floor": 0.9
+  },
+  "scenarios": [
+    {
+      "scenario": "clean_baseline",
+      "expected_triggers": [],
+      "fired_triggers": [],
+      "passed": true,
+      "details": []
+    },
+    {
+      "scenario": "new_tech_stack_at_limit",
+      "expected_triggers": [],
+      "fired_triggers": [],
+      "passed": true,
+      "details": []
+    },
+    {
+      "scenario": "new_tech_stack_over_limit",
+      "expected_triggers": [
+        "NEW_TECH_STACK_SKILLS"
+      ],
+      "fired_triggers": [
+        "NEW_TECH_STACK_SKILLS"
+      ],
+      "passed": true,
+      "details": [
+        {
+          "trigger": "NEW_TECH_STACK_SKILLS",
+          "observed": 9,
+          "limit": 8,
+          "action": "extend_skill_catalogue_and_rubrics_after_sme_review",
+          "detail": "unverified skills: ['Crystal', 'Elixir', 'Haskell', 'Julia', 'Mojo', 'Nim', 'Rust', 'Solidity', 'Zig']",
+          "auto_release": false
+        }
+      ]
+    },
+    {
+      "scenario": "schedule_slippage",
+      "expected_triggers": [
+        "SCHEDULE_SLIPPAGE"
+      ],
+      "fired_triggers": [
+        "SCHEDULE_SLIPPAGE"
+      ],
+      "passed": true,
+      "details": [
+        {
+          "trigger": "SCHEDULE_SLIPPAGE",
+          "observed": 0.75,
+          "limit": 0.3,
+          "action": "review_capacity_assumptions_and_buffer_rules",
+          "detail": "3/4 plans revised",
+          "auto_release": false
+        }
+      ]
+    },
+    {
+      "scenario": "recurrent_slippage_at_limit",
+      "expected_triggers": [],
+      "fired_triggers": [],
+      "passed": true,
+      "details": []
+    },
+    {
+      "scenario": "recurrent_slippage_over_limit",
+      "expected_triggers": [
+        "RECURRENT_SLIPPAGE"
+      ],
+      "fired_triggers": [
+        "RECURRENT_SLIPPAGE"
+      ],
+      "passed": true,
+      "details": [
+        {
+          "trigger": "RECURRENT_SLIPPAGE",
+          "observed": 3,
+          "limit": 2,
+          "action": "manager_and_l&d_review_of_workload",
+          "detail": "EMP101 needed 3 schedule revisions",
+          "auto_release": false
+        }
+      ]
+    },
+    {
+      "scenario": "plan_relevance_drop",
+      "expected_triggers": [
+        "PLAN_RELEVANCE_DROP"
+      ],
+      "fired_triggers": [
+        "PLAN_RELEVANCE_DROP"
+      ],
+      "passed": true,
+      "details": [
+        {
+          "trigger": "PLAN_RELEVANCE_DROP",
+          "observed": 0.85,
+          "limit": 0.9,
+          "action": "investigate_features_and_rule_version_then_retune_with_approval",
+          "detail": "reviewer relevance below floor",
+          "auto_release": false
+        }
+      ]
+    },
+    {
+      "scenario": "plan_relevance_at_floor",
+      "expected_triggers": [],
+      "fired_triggers": [],
+      "passed": true,
+      "details": []
+    },
+    {
+      "scenario": "definition_version_change",
+      "expected_triggers": [
+        "DEFINITION_VERSION_CHANGE"
+      ],
+      "fired_triggers": [
+        "DEFINITION_VERSION_CHANGE"
+      ],
+      "passed": true,
+      "details": [
+        {
+          "trigger": "DEFINITION_VERSION_CHANGE",
+          "observed": [
+            "rule_version"
+          ],
+          "limit": "no change",
+          "action": "review_and_approve_before_release",
+          "detail": "versions moved since the previous run: rule_version",
+          "auto_release": false
+        }
+      ]
+    }
+  ],
+  "manifest_comparison": {
+    "reproducible": false,
+    "changed_versions": {
+      "rule_version": {
+        "previous": "R1",
+        "current": "R2"
+      }
+    },
+    "changed_plans": [
+      "EMP100",
+      "EMP101",
+      "EMP102",
+      "EMP103"
+    ]
+  },
+  "all_passed": true
+}

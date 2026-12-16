@@ -1,0 +1,616 @@
+{
+  "as_of": "2026-12-07T09:00:00Z",
+  "failure_run": {
+    "flow_run_id": "FLOW-f85f645f",
+    "success": false,
+    "failed_stage": "schedule_event_listener",
+    "duration_s": 4.738,
+    "stages": [
+      {
+        "stage": "preflight",
+        "status": "SUCCESS",
+        "duration_s": 0.051
+      },
+      {
+        "stage": "ingestion_quality_gate",
+        "status": "SUCCESS",
+        "duration_s": 1.726
+      },
+      {
+        "stage": "governance_checkpoint",
+        "status": "SUCCESS",
+        "duration_s": 0.069
+      },
+      {
+        "stage": "feature_store",
+        "status": "SUCCESS",
+        "duration_s": 1.793
+      },
+      {
+        "stage": "schedule_event_refresh",
+        "status": "SUCCESS",
+        "duration_s": 0.477
+      },
+      {
+        "stage": "plan_generation",
+        "status": "SUCCESS",
+        "duration_s": 0.606
+      },
+      {
+        "stage": "schedule_event_listener",
+        "status": "FAILED",
+        "duration_s": 0.0
+      },
+      {
+        "stage": "observability",
+        "status": "SKIPPED",
+        "duration_s": 0.0
+      }
+    ]
+  },
+  "replay_run": {
+    "flow_run_id": "FLOW-74f4a78d",
+    "success": true,
+    "failed_stage": null,
+    "duration_s": 3.848,
+    "stages": [
+      {
+        "stage": "preflight",
+        "status": "SUCCESS",
+        "duration_s": 0.008
+      },
+      {
+        "stage": "ingestion_quality_gate",
+        "status": "SUCCESS",
+        "duration_s": 1.049
+      },
+      {
+        "stage": "governance_checkpoint",
+        "status": "SUCCESS",
+        "duration_s": 0.062
+      },
+      {
+        "stage": "feature_store",
+        "status": "SUCCESS",
+        "duration_s": 1.554
+      },
+      {
+        "stage": "schedule_event_refresh",
+        "status": "SUCCESS",
+        "duration_s": 0.352
+      },
+      {
+        "stage": "plan_generation",
+        "status": "SUCCESS",
+        "duration_s": 0.359
+      },
+      {
+        "stage": "schedule_event_listener",
+        "status": "SUCCESS",
+        "duration_s": 0.249
+      },
+      {
+        "stage": "observability",
+        "status": "SUCCESS",
+        "duration_s": 0.202
+      }
+    ]
+  },
+  "quality_gates": {
+    "ingestion": {
+      "ingestion_run_id": "RUN-6e01db38",
+      "sources_ingested": 27,
+      "bronze_records": 80,
+      "quarantined_records": 5,
+      "dlq_events": 0,
+      "human_review_items": 0,
+      "silver_loaded": {
+        "employees": 5,
+        "job_descriptions": 5,
+        "competency_matrix": 6,
+        "feedback_records": 2,
+        "appraisals": 1,
+        "project_delivery_history": 2,
+        "tech_stack_assignments": 1,
+        "learning_modules": 9,
+        "evaluation_rubric_templates": 9,
+        "sme_reviewer_directory": 4,
+        "historical_assessment_results": 2,
+        "schedule_signals": 10,
+        "unstructured_documents": 10,
+        "unsaid_and_poc_reconciliations": 8
+      },
+      "olap_loaded": {
+        "fact_competency_snapshots": 5,
+        "fact_schedule_capacity_weekly": 10,
+        "fact_learning_outcomes": 2,
+        "fact_ingestion_quality": 27
+      },
+      "vector_indexed_chunks": 23,
+      "oltp_tables_ready": [
+        "active_learning_plans",
+        "module_evaluation_criteria",
+        "plan_module_items",
+        "plan_timeline_diffs",
+        "plan_version_snapshots",
+        "schedule_change_events"
+      ],
+      "source_completeness_status": "READY"
+    },
+    "governance_passed": true,
+    "blocked_employees": {
+      "EMP104": "Employee data not ready: EMPLOYEE_PROFILE_QUARANTINED, SCHEDULE_NO_RECORD_FOR_EMPLOYEE"
+    }
+  },
+  "plans_before_change": {
+    "EMP101": {
+      "plan_id": "PLAN-0c434f78-211f-520c-ae19-e1713b90fb69",
+      "scenario_type": "onboarding",
+      "approval_status": "draft",
+      "created": false,
+      "feasible": true,
+      "modules": [
+        "MOD-GIT-101",
+        "MOD-DOCKER-102",
+        "MOD-ML-103"
+      ],
+      "evaluation": [
+        {
+          "module_id": "MOD-GIT-101",
+          "order": 1,
+          "evaluation_date": "2026-12-10",
+          "rubric_id": "RUB-GIT-101",
+          "rubric_version": "v1.0",
+          "task": "Submit PR Passing Branch & Lint Gate",
+          "deliverable": "Create feature branch, rebase cleanly, pass commit-lint checks.",
+          "pass_threshold": 80.0,
+          "reviewer_role": "REPORTING_MANAGER",
+          "reviewer_id": "MGR-501"
+        },
+        {
+          "module_id": "MOD-DOCKER-102",
+          "order": 2,
+          "evaluation_date": "2026-12-22",
+          "rubric_id": "RUB-DOCKER-102",
+          "rubric_version": "v1.0",
+          "task": "Containerize ML API in Docker",
+          "deliverable": "Build slim Dockerfile + docker-compose healthcheck.",
+          "pass_threshold": 80.0,
+          "reviewer_role": "SME_ASSESSOR",
+          "reviewer_id": "SME-01"
+        },
+        {
+          "module_id": "MOD-ML-103",
+          "order": 3,
+          "evaluation_date": "2026-12-31",
+          "rubric_id": "RUB-ML-103",
+          "rubric_version": "v1.0",
+          "task": "Train & Validate Baseline Classifier",
+          "deliverable": "Log metrics, confusion matrix, and drift baseline.",
+          "pass_threshold": 82.0,
+          "reviewer_role": "SME_ASSESSOR",
+          "reviewer_id": "SME-01"
+        }
+      ],
+      "warnings": [
+        "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-AGILE-TRIAGE",
+        "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-DVC-MODEL-REGISTRY",
+        "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-MODEL-DRIFT-MONITORING",
+        "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-STAKEHOLDER-COMMUNICATION",
+        "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-TECHNICAL-DOCUMENTATION"
+      ],
+      "schedule_start": "2026-12-08",
+      "target_end": "2026-12-31",
+      "feature_id": "FEAT-EMP101-32037B0D42",
+      "feature_version": "1.0.0",
+      "rule_version": "1.0",
+      "lineage_id": "LIN-0c434f78-211f-520c-ae19-e1713b90fb69",
+      "schedule_version": 1,
+      "generation_seconds": 0.088,
+      "within_latency_target": true
+    },
+    "EMP102": {
+      "plan_id": "PLAN-99ff3136-6f20-568d-8324-d9697d959d5c",
+      "scenario_type": "promotion",
+      "approval_status": "draft",
+      "created": false,
+      "feasible": true,
+      "modules": [
+        "MOD-CLOUD-201",
+        "MOD-SYSDES-202",
+        "MOD-LEAD-203"
+      ],
+      "evaluation": [
+        {
+          "module_id": "MOD-CLOUD-201",
+          "order": 1,
+          "evaluation_date": "2026-12-14",
+          "rubric_id": "RUB-CLOUD-201",
+          "rubric_version": "v1.0",
+          "task": "Multi-AZ Failover Blueprint",
+          "deliverable": "Design cloud failover and IAM least-privilege policy.",
+          "pass_threshold": 85.0,
+          "reviewer_role": "SME_ASSESSOR",
+          "reviewer_id": "SME-02"
+        },
+        {
+          "module_id": "MOD-SYSDES-202",
+          "order": 2,
+          "evaluation_date": "2026-12-30",
+          "rubric_id": "RUB-SYSDES-202",
+          "rubric_version": "v1.0",
+          "task": "Author Distributed System RFC",
+          "deliverable": "Defend scaling, caching, and SLA trade-offs.",
+          "pass_threshold": 85.0,
+          "reviewer_role": "SME_ASSESSOR",
+          "reviewer_id": "SME-02"
+        },
+        {
+          "module_id": "MOD-LEAD-203",
+          "order": 3,
+          "evaluation_date": "2027-01-04",
+          "rubric_id": "RUB-LEAD-203",
+          "rubric_version": "v1.0",
+          "task": "Lead Cross-Squad Design Review",
+          "deliverable": "Facilitate architecture review and mentoring plan.",
+          "pass_threshold": 80.0,
+          "reviewer_role": "REPORTING_MANAGER",
+          "reviewer_id": "MGR-502"
+        }
+      ],
+      "warnings": [],
+      "schedule_start": "2026-12-08",
+      "target_end": "2027-01-04",
+      "feature_id": "FEAT-EMP102-1E07CC3B51",
+      "feature_version": "1.0.0",
+      "rule_version": "1.0",
+      "lineage_id": "LIN-99ff3136-6f20-568d-8324-d9697d959d5c",
+      "schedule_version": 1,
+      "generation_seconds": 0.086,
+      "within_latency_target": true
+    },
+    "EMP103": {
+      "plan_id": "PLAN-bf22aca1-5584-58ec-9151-77cd40b0bb7e",
+      "scenario_type": "poc_shift",
+      "approval_status": "draft",
+      "created": false,
+      "feasible": true,
+      "modules": [
+        "MOD-PY-301",
+        "MOD-LANG-302",
+        "MOD-GCP-303"
+      ],
+      "evaluation": [
+        {
+          "module_id": "MOD-PY-301",
+          "order": 1,
+          "evaluation_date": "2026-12-14",
+          "rubric_id": "RUB-PY-301",
+          "rubric_version": "v1.0",
+          "task": "Typed Python Async Service",
+          "deliverable": "Convert .NET service pattern into tested Python API.",
+          "pass_threshold": 80.0,
+          "reviewer_role": "POC_LEAD",
+          "reviewer_id": "POC-01"
+        },
+        {
+          "module_id": "MOD-LANG-302",
+          "order": 2,
+          "evaluation_date": "2026-12-21",
+          "rubric_id": "RUB-LANG-302",
+          "rubric_version": "v1.0",
+          "task": "Build Grounded LangChain RAG Chain",
+          "deliverable": "Implement chunking, retrieval citations, and eval.",
+          "pass_threshold": 82.0,
+          "reviewer_role": "POC_LEAD",
+          "reviewer_id": "POC-01"
+        },
+        {
+          "module_id": "MOD-GCP-303",
+          "order": 3,
+          "evaluation_date": "2026-12-25",
+          "rubric_id": "RUB-GCP-303",
+          "rubric_version": "v1.0",
+          "task": "Deploy GenAI PoC on GCP Cloud Run",
+          "deliverable": "Serve Vertex AI endpoint with latency & safety checks.",
+          "pass_threshold": 85.0,
+          "reviewer_role": "SME_ASSESSOR",
+          "reviewer_id": "SME-03"
+        }
+      ],
+      "warnings": [
+        "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-PROMPT-GUARDRAILS"
+      ],
+      "schedule_start": "2026-12-08",
+      "target_end": "2026-12-25",
+      "feature_id": "FEAT-EMP103-463744DA67",
+      "feature_version": "1.0.0",
+      "rule_version": "1.0",
+      "lineage_id": "LIN-bf22aca1-5584-58ec-9151-77cd40b0bb7e",
+      "schedule_version": 1,
+      "generation_seconds": 0.085,
+      "within_latency_target": true
+    }
+  },
+  "live_schedule_changes": [
+    {
+      "employee_id": "EMP101",
+      "event_id": "EVT-SCH-EMP101",
+      "event_type": "workload_change",
+      "reason_code": "release_crunch",
+      "status": "processed",
+      "latency_ms": 7.39,
+      "weekly_hours_after": 1.5,
+      "revision_status": "pending_review",
+      "schedule_version": 2,
+      "prerequisites_intact": true,
+      "timeline_diff": [
+        {
+          "module_id": "MOD-DOCKER-102",
+          "old_start": "2026-12-10",
+          "old_end": "2026-12-22",
+          "new_start": "2026-12-10",
+          "new_end": "2026-12-28",
+          "old_evaluation": "2026-12-22",
+          "new_evaluation": "2026-12-28"
+        },
+        {
+          "module_id": "MOD-ML-103",
+          "old_start": "2026-12-22",
+          "old_end": "2026-12-31",
+          "new_start": "2026-12-28",
+          "new_end": "2027-01-05",
+          "old_evaluation": "2026-12-31",
+          "new_evaluation": "2027-01-05"
+        }
+      ],
+      "revised_modules": [
+        {
+          "module_id": "MOD-GIT-101",
+          "module_version": "2026.2",
+          "order": 1,
+          "skill_ids": [
+            "SK-GIT"
+          ],
+          "duration_hours": 3.0,
+          "prerequisite_module_ids": [],
+          "source_record_ids": [
+            "DS03:JD-AI-ENG@v2.0",
+            "DS04:MAT-AI-DCK",
+            "DS04:MAT-AI-GIT",
+            "DS04:MAT-AI-ML"
+          ],
+          "rubric": {
+            "rubric_id": "RUB-GIT-101",
+            "rubric_version": "v1.0",
+            "task": "Submit PR Passing Branch & Lint Gate",
+            "deliverable": "Create feature branch, rebase cleanly, pass commit-lint checks.",
+            "criteria": [
+              {
+                "criterion_id": "RUB-GIT-101-C1",
+                "description": "Technical correctness & reproducibility",
+                "weight": 0.6
+              },
+              {
+                "criterion_id": "RUB-GIT-101-C2",
+                "description": "Documentation & operational safety",
+                "weight": 0.4
+              }
+            ],
+            "pass_threshold": 80.0,
+            "reviewer_id": "MGR-501",
+            "reviewer_role": "REPORTING_MANAGER"
+          },
+          "planned_start": "2026-12-08",
+          "planned_end": "2026-12-10",
+          "evaluation_date": "2026-12-10",
+          "completion_status": "pending",
+          "hours_completed": 0.0,
+          "selection_reason": "gap:SK-GIT;prerequisite_of:MOD-DOCKER-102"
+        },
+        {
+          "module_id": "MOD-DOCKER-102",
+          "module_version": "2026.2",
+          "order": 2,
+          "skill_ids": [
+            "SK-DOCKER"
+          ],
+          "duration_hours": 5.0,
+          "prerequisite_module_ids": [
+            "MOD-GIT-101"
+          ],
+          "source_record_ids": [
+            "DS03:JD-AI-ENG@v2.0",
+            "DS04:MAT-AI-DCK",
+            "DS04:MAT-AI-ML"
+          ],
+          "rubric": {
+            "rubric_id": "RUB-DOCKER-102",
+            "rubric_version": "v1.0",
+            "task": "Containerize ML API in Docker",
+            "deliverable": "Build slim Dockerfile + docker-compose healthcheck.",
+            "criteria": [
+              {
+                "criterion_id": "RUB-DOCKER-102-C1",
+                "description": "Technical correctness & reproducibility",
+                "weight": 0.6
+              },
+              {
+                "criterion_id": "RUB-DOCKER-102-C2",
+                "description": "Documentation & operational safety",
+                "weight": 0.4
+              }
+            ],
+            "pass_threshold": 80.0,
+            "reviewer_id": "SME-01",
+            "reviewer_role": "SME_ASSESSOR"
+          },
+          "planned_start": "2026-12-10",
+          "planned_end": "2026-12-28",
+          "evaluation_date": "2026-12-28",
+          "completion_status": "pending",
+          "hours_completed": 0.0,
+          "selection_reason": "gap:SK-DOCKER;prerequisite_of:MOD-ML-103"
+        },
+        {
+          "module_id": "MOD-ML-103",
+          "module_version": "2026.2",
+          "order": 3,
+          "skill_ids": [
+            "SK-ML"
+          ],
+          "duration_hours": 8.0,
+          "prerequisite_module_ids": [
+            "MOD-DOCKER-102"
+          ],
+          "source_record_ids": [
+            "DS03:JD-AI-ENG@v2.0",
+            "DS04:MAT-AI-ML"
+          ],
+          "rubric": {
+            "rubric_id": "RUB-ML-103",
+            "rubric_version": "v1.0",
+            "task": "Train & Validate Baseline Classifier",
+            "deliverable": "Log metrics, confusion matrix, and drift baseline.",
+            "criteria": [
+              {
+                "criterion_id": "RUB-ML-103-C1",
+                "description": "Technical correctness & reproducibility",
+                "weight": 0.6
+              },
+              {
+                "criterion_id": "RUB-ML-103-C2",
+                "description": "Documentation & operational safety",
+                "weight": 0.4
+              }
+            ],
+            "pass_threshold": 82.0,
+            "reviewer_id": "SME-01",
+            "reviewer_role": "SME_ASSESSOR"
+          },
+          "planned_start": "2026-12-28",
+          "planned_end": "2027-01-05",
+          "evaluation_date": "2027-01-05",
+          "completion_status": "pending",
+          "hours_completed": 0.0,
+          "selection_reason": "gap:SK-ML"
+        }
+      ],
+      "approved": true
+    }
+  ],
+  "duplicate_checks": [
+    {
+      "event_id": "EVT-SCH-EMP101",
+      "second_delivery_status": "duplicate"
+    }
+  ],
+  "drift_triggers_in_replay": [],
+  "metrics": [
+    {
+      "id": "AM04",
+      "metric": "Prerequisite compliance",
+      "target": "100%",
+      "measured": "4/4 plans",
+      "status": "MET"
+    },
+    {
+      "id": "AM05",
+      "metric": "Evidence coverage",
+      "target": "100%",
+      "measured": "9/9 modules",
+      "status": "MET"
+    },
+    {
+      "id": "AM06",
+      "metric": "Unsupported recommendation rate",
+      "target": "0%",
+      "measured": "0/9 modules",
+      "status": "MET"
+    },
+    {
+      "id": "NFR01",
+      "metric": "Plan generation latency (max per employee)",
+      "target": "<= 30 s",
+      "measured": "0.088 s",
+      "status": "MET"
+    },
+    {
+      "id": "NFR02",
+      "metric": "Schedule-update latency (max event)",
+      "target": "<= 5 s",
+      "measured": "7.4 ms",
+      "status": "MET"
+    },
+    {
+      "id": "NFR03",
+      "metric": "End-to-end pipeline time per valid employee",
+      "target": "<= 60 s",
+      "measured": "1.28 s (replay run / 3 plans)",
+      "status": "MET"
+    },
+    {
+      "id": "NFR04",
+      "metric": "Pipeline reliability on valid runs",
+      "target": ">= 95%",
+      "measured": "1/1 valid runs (single run, not statistically measured)",
+      "status": "MET ON SAMPLE"
+    },
+    {
+      "id": "NFR05",
+      "metric": "Malformed records isolated",
+      "target": "100%",
+      "measured": "blocked: ['EMP104']; in plans: none",
+      "status": "MET"
+    },
+    {
+      "id": "NFR06",
+      "metric": "Stage status, timestamps and run identifiers logged",
+      "target": "100%",
+      "measured": "8/8 stages in replay; failure run FLOW-f85f645f recorded",
+      "status": "MET"
+    },
+    {
+      "id": "NFR07",
+      "metric": "Version lineage on generated plans",
+      "target": "100%",
+      "measured": "3/3 plans",
+      "status": "MET"
+    },
+    {
+      "id": "NFR09",
+      "metric": "Unauthorised access attempts rejected",
+      "target": "100%",
+      "measured": "13/13 RBAC probes denied",
+      "status": "MET"
+    },
+    {
+      "id": "NFR10",
+      "metric": "Duplicate schedule event creates no second revision",
+      "target": "100%",
+      "measured": "1/1 re-delivered events reported 'duplicate'",
+      "status": "MET"
+    },
+    {
+      "id": "NFR11",
+      "metric": "Rollback to a previous approved plan version",
+      "target": "available",
+      "measured": "covered by tests/test_task6_observability.py and tests/test_member2_review_fixes.py",
+      "status": "MET (test-covered)"
+    },
+    {
+      "id": "FM01-FM05",
+      "metric": "Fairness safeguards (feature audits)",
+      "target": "all pass",
+      "measured": "offline_online_parity=True, temporal_leakage_prevention=True, counterfactual_fairness=True",
+      "status": "MET"
+    },
+    {
+      "id": "BM01-BM05, AM01-AM03, NFR08",
+      "metric": "Relevance, skill lift, completion, prep time, approval rate, skill-gap precision/recall, rubric clarity, reproducibility across runs",
+      "target": "see success_metrics.md",
+      "measured": "not yet measured",
+      "status": "NOT YET MEASURED"
+    }
+  ]
+}

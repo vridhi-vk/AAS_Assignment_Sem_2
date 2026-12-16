@@ -33,7 +33,7 @@ Architecture diagram (Mermaid source, renders on GitHub/VS Code): [diagrams/high
 
 ## Technology Stack
 
-In use: Python (3.11+), Pandas, Parquet (PyArrow), DuckDB, SQLite, ChromaDB (with a local hashed embedding, no model
+In use: Python 3.14.1 (reference runtime), Pandas, Parquet (PyArrow), DuckDB, SQLite, ChromaDB (with a local hashed embedding, no model
 download), PyYAML, Pytest and Git. Validation is rule-based Python with dataclasses (no Pydantic). The end-to-end flow
 is a small stage runner (`src/run_pipeline.py`).
 
@@ -70,7 +70,7 @@ are not implemented. Versioning uses run manifests (dataset / feature / rule / c
 
 ## Development Environment
 
-Supported: Python 3.11 or newer (tested on 3.11 and 3.13). From the project root:
+Reference runtime: Python 3.14.1 (the project `.venv`; full test suite 473 passed). From the project root:
 
 ```powershell
 python -m venv .venv

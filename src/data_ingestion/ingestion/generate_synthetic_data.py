@@ -538,9 +538,10 @@ def write_synthetic_dataset(output_dir: Path) -> Dict[str, Path]:
     written["DS16"] = _write_csv(
         output_dir / "DS16_sme_reviewer_directory.csv",
         [
-            {"record_id": "SME-REC-01", "sme_id": "SME-01", "display_name": "Dr. Kavita Rao", "specialty_domain": "ML & Docker", "department": "Applied AI Engineering", "source_version": "v1.0", "event_timestamp": "2026-01-01T00:00:00Z"},
-            {"record_id": "SME-REC-02", "sme_id": "SME-02", "display_name": "Arjun Mehta", "specialty_domain": "System Design & Cloud", "department": "Core Platform Engineering", "source_version": "v1.0", "event_timestamp": "2026-01-01T00:00:00Z"},
-            {"record_id": "SME-REC-03", "sme_id": "SME-03", "display_name": "Nisha Kapoor", "specialty_domain": "LangChain & GCP Vertex AI", "department": "Digital Commerce", "source_version": "v1.0", "event_timestamp": "2026-01-01T00:00:00Z"},
+            {"record_id": "SME-REC-01", "sme_id": "SME-01", "display_name": "Dr. Kavita Rao", "specialty_domain": "ML & Docker", "department": "Applied AI Engineering", "reviewer_role": "SME_ASSESSOR", "source_version": "v1.0", "event_timestamp": "2026-01-01T00:00:00Z"},
+            {"record_id": "SME-REC-02", "sme_id": "SME-02", "display_name": "Arjun Mehta", "specialty_domain": "System Design & Cloud", "department": "Core Platform Engineering", "reviewer_role": "SME_ASSESSOR", "source_version": "v1.0", "event_timestamp": "2026-01-01T00:00:00Z"},
+            {"record_id": "SME-REC-03", "sme_id": "SME-03", "display_name": "Nisha Kapoor", "specialty_domain": "LangChain & GCP Vertex AI", "department": "Digital Commerce", "reviewer_role": "SME_ASSESSOR", "source_version": "v1.0", "event_timestamp": "2026-01-01T00:00:00Z"},
+            {"record_id": "SME-REC-04", "sme_id": "POC-01", "display_name": "HARIPRIYA GALLA", "specialty_domain": "Python Async Services & LangChain RAG", "department": "Applied AI Engineering", "reviewer_role": "POC_LEAD", "source_version": "v1.0", "event_timestamp": "2026-01-01T00:00:00Z"},
         ],
     )
 

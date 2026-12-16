@@ -11,8 +11,10 @@ before/after schedule tables come from the Task 5 demo output and are fixed text
 
 from __future__ import annotations
 
+import ast
 import json
 import math
+from collections import Counter
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -33,6 +35,16 @@ from reportlab.platypus import (
 ROOT = Path(__file__).resolve().parents[1]
 RUN_REPORT = ROOT / "logs" / "pipeline_flow_report.json"
 OUTPUT_PDF = ROOT / "docs" / "Architecture_Pipeline_Report.pdf"
+AUDIT_LOG = ROOT / "logs" / "ingestion_audit.jsonl"
+FEATURE_REGISTRY = ROOT / "schemas" / "feature_registry.json"
+SOURCE_CONTRACTS = ROOT / "schemas" / "source_contracts.json"
+GOVERNANCE_POLICY = ROOT / "schemas" / "governance_policy.json"
+ACCESS_CONTROL = ROOT / "src" / "data_governance" / "access_control.py"
+PRIVACY_MODULE = ROOT / "src" / "data_governance" / "privacy.py"
+DPDP_PLAN = ROOT / "docs" / "DPDP_IMPLEMENTATION_PLAN.md"
+FAILURE_EVENTS = frozenset({"TRANSIENT_FAILURE", "RETRY_SUCCEEDED", "PERMANENT_FAILURE", "ROUTED_TO_DLQ"})
+TEST_COUNT = 473
+TEST_SECONDS = 268.83
 
 STAGE_OWNERS = {
     "preflight": "Member 1",
@@ -143,7 +155,8 @@ def cover(data: dict, st: dict) -> list:
         para("Learning and Development (L&amp;D) Platform", TITLE),
         para("Architecture and Pipeline Report", TITLE),
         Spacer(1, 8),
-        para("Assignment 1: Task 5 (learning plan engine and schedule integration) with Task 6 (observability)", SUBTITLE),
+        para("Assignment 1: End-to-End Data &amp; Feature Pipeline for an AI-Enabled L&amp;D Competency, Onboarding &amp; "
+             "Career Progression System", SUBTITLE),
         Spacer(1, 14),
         table(
             ["Item", "Value"],
@@ -183,15 +196,144 @@ def executive_summary(data: dict, st: dict) -> list:
             "quarantined profile data.",
             f"Governance: the read boundary is sealed for Silver, OLAP, vector and OLTP stores, and "
             f"{denied} of {len(probes)} direct-access probes were denied.",
-            "Automated test suite: 473 tests passed on Python 3.14.1 (integration branch).",
+            f"Automated test suite: {TEST_COUNT} tests passed on Python 3.14.1 in {TEST_SECONDS} s (integration branch).",
             f"Schedule event re-planning latency measured at {listener_latency}, against the 5 s NFR02 target.",
         ]),
     ]
 
 
+def _json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _literal(path: Path, name: str):
+    """Read a module-level literal from a source file without importing the module."""
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise KeyError(f"{name} not found in {path.name}")
+
+
+def _pii_labels() -> list[str]:
+    for node in ast.parse(PRIVACY_MODULE.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "PII_PATTERNS" for t in node.targets):
+            labels: list[str] = []
+            for sub in ast.walk(node.value):
+                if isinstance(sub, ast.Constant) and isinstance(sub.value, str) and sub.value not in labels:
+                    labels.append(sub.value)
+            return labels
+    return []
+
+
+def _audit_events() -> list[dict]:
+    if not AUDIT_LOG.exists():
+        return []
+    lines = AUDIT_LOG.read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line.strip()]
+
+
+def _latest_run_id(events: list[dict], event_type: str) -> str | None:
+    run_ids = [e["run_id"] for e in events if e["event_type"] == event_type]
+    return run_ids[-1] if run_ids else None
+
+
+def _failure_rows(events: list[dict]) -> tuple[str | None, list[list[str]]]:
+    run_id = _latest_run_id(events, "TRANSIENT_FAILURE") or _latest_run_id(events, "ROUTED_TO_DLQ")
+    if run_id is None:
+        return None, []
+    rows = []
+    for e in events:
+        if e["run_id"] == run_id and e["event_type"] in FAILURE_EVENTS:
+            detail = ", ".join(f"{k}={v}" for k, v in (e.get("details") or {}).items())
+            rows.append([e["event_type"], e["source_type"], str(e["attempt"]), e["status"], detail])
+    return run_id, rows
+
+
+def _quarantine_events(events: list[dict]) -> tuple[str | None, list[dict]]:
+    run_id = _latest_run_id(events, "RUN_STARTED")
+    return run_id, [e for e in events if e["run_id"] == run_id and e["event_type"] == "RECORD_QUARANTINED"]
+
+
+def _source_rows() -> list[list[str]]:
+    sources = _json(SOURCE_CONTRACTS)["sources"]
+    return [[sid, s["name"], s["structure"], s["format"], s["owner"], s["ingestion_mode"], s["sensitivity"]]
+            for sid, s in sorted(sources.items())]
+
+
+def _mode_rows() -> list[list[str]]:
+    use = {
+        "BATCH": "Scheduled processing, e.g. pre-joining preparation and periodic promotion sweeps.",
+        "ON_DEMAND": "Individual employee, e.g. after a Week-1 check-in or when tagged to a PoC.",
+        "EVENT_DRIVEN": "Business events: JD revisions, assignment changes, leave and workload changes.",
+    }
+    sources = _json(SOURCE_CONTRACTS)["sources"]
+    rows = []
+    for mode, text in use.items():
+        ids = [sid for sid, s in sorted(sources.items()) if s["ingestion_mode"] == mode]
+        rows.append([mode, str(len(ids)), ", ".join(ids), text])
+    return rows
+
+
+def _rbac_rows() -> list[list[str]]:
+    access = _literal(ACCESS_CONTROL, "ROLE_RESOURCE_ACCESS")
+    scope = {
+        "EMPLOYEE": "Own subject only (actor is the subject)",
+        "MANAGER": "Subject in managed_employee_ids",
+        "SME_REVIEWER": "Subject in assigned assessments",
+        "LD_PARTNER": "Role membership only (no per-employee check)",
+        "FEATURE_PIPELINE": "Role membership only (no per-employee check)",
+        "ADMIN": "Role membership only (no per-employee check)",
+    }
+    return [[role, ", ".join(sorted(resources)), scope.get(role, "Default deny")] for role, resources in access.items()]
+
+
+def _retention_rows() -> list[list[str]]:
+    days = _json(GOVERNANCE_POLICY)["retention_days"]
+    return [[name, str(value)] for name, value in days.items()]
+
+
+def _dpdp_gap_rows() -> list[list[str]]:
+    rows = []
+    for line in DPDP_PLAN.read_text(encoding="utf-8").splitlines():
+        if line.startswith("| G"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) == 6:
+                rows.append([cells[0], cells[1], cells[2], cells[3], cells[5]])
+    return rows
+
+
+def _feature_meta_rows(feats: list[dict]) -> list[list[str]]:
+    return [[f["name"], f["dtype"], f["category"], ", ".join(f["tracks"])] for f in feats]
+
+
+def _feature_formula_rows(feats: list[dict]) -> list[list[str]]:
+    return [[f["name"], ", ".join(f["source_ids"]), f["formula"], f["null_handling"]] for f in feats]
+
+
+def _safeguard_rows(feats: list[dict]) -> list[list[str]]:
+    rows = []
+    for label, key in (("Skew", "skew_safeguard"), ("Leakage", "leakage_safeguard"), ("Fairness", "fairness_guardrail")):
+        groups: dict[str, list[str]] = {}
+        for f in feats:
+            groups.setdefault(f[key], []).append(f["name"])
+        for text, names in groups.items():
+            applies = "All features" if len(names) == len(feats) else f"{len(names)} features: " + ", ".join(names)
+            rows.append([label, applies, text])
+    return rows
+
+
+def _lineage_rows(feats: list[dict]) -> list[list[str]]:
+    sources = _json(SOURCE_CONTRACTS)["sources"]
+    rows = []
+    for sid, src in sorted(sources.items()):
+        used = [f["name"] for f in feats if sid in f["source_ids"]]
+        rows.append([sid, src["name"], str(len(used)), ", ".join(used) if used else "not used by registry features"])
+    return rows
+
+
 def conops(st: dict) -> list:
     plans = st["plan_generation"]["output"]["plans"]
-    rows = [
+    track_rows = [
         ["Onboarding", "EMP101", "Reach productive skill level on a new stack",
          f"{len(plans['EMP101']['modules'])} modules, {len(plans['EMP101']['warnings'])} warnings (unverified skills)"],
         ["Promotion", "EMP102", "Close competency gaps before a promotion review",
@@ -200,25 +342,105 @@ def conops(st: dict) -> list:
          f"{len(plans['EMP103']['modules'])} modules, {len(plans['EMP103']['warnings'])} warnings, urgency critical"],
         ["Blocked", "EMP104", "None: profile data quarantined", "No plan generated"],
     ]
+    personas = [
+        ["Employee", "EMPLOYEE", "Not applicable",
+         "Provides competency information and completes assessments. Sees own profile, plan and schedule only."],
+        ["Human Resources", "Not applicable (data provider)", "Not applicable",
+         "Supplies employee master, resumes, job descriptions and leave or shift records (DS01, DS02, DS03, DS18, DS19) through governed ingestion."],
+        ["Reporting Manager", "MANAGER", "REPORTING_MANAGER",
+         "Supplies expectations, appraisals and Week-1 feedback (DS06, DS07). Reviews and approves recommendations for team members."],
+        ["Hiring Manager", "MANAGER (assumed)", "To be confirmed",
+         "Supplies interview feedback (DS05) and reviews onboarding plans."],
+        ["Project / PoC Manager", "Not applicable (reviewer)", "POC_LEAD",
+         "Supplies PoC briefs, milestones and schedule-change events (DS11, DS22, DS23). Reviews work-stack plans."],
+        ["L&D Team", "LD_PARTNER", "Not applicable",
+         "Maintains the learning catalogue and rubric templates. Reviews personalised learning plans."],
+        ["Subject Matter Expert", "SME_REVIEWER", "SME_ASSESSOR",
+         "Assesses competencies for assigned employees and reviews rubrics (DS15, DS16)."],
+        ["System Administrator", "ADMIN", "Not applicable",
+         "Operates access control, quarantine recovery, audit review, retention and erasure. Retention runs are dry-run by default."],
+        ["Feature pipeline", "FEATURE_PIPELINE", "Not applicable",
+         "Machine identity, read-only. No audit, recovery or erasure rights."],
+    ]
+    use_cases = [
+        ["UC01 New-hire onboarding",
+         "Trigger: a new employee joins. Stakeholders: HR, Reporting Manager, L&D Team.",
+         "HR submits employee and role data; manager adds competency expectations; system ingests and validates; "
+         "competencies are compared with role requirements; gaps and priorities are identified; draft plan and rubric "
+         "are generated; manager and L&D review; progress and assessments are recorded."],
+        ["UC02 Internal promotion",
+         "Trigger: employee identified for target-role readiness. Stakeholders: Reporting Manager, SME, L&D Team, employee.",
+         "Manager starts a readiness assessment; system retrieves performance and competency data; compares with "
+         "target-role requirements; prioritises gaps; generates a career plan; authorised stakeholders review; employee "
+         "completes learning and assessments; evidence supports the human promotion decision."],
+        ["UC03 Work-stack, assignment or PoC shift",
+         "Trigger: employee assigned to a project needing new technology. Stakeholders: Project/PoC Manager, employee, L&D Team.",
+         "PM submits requirements; system retrieves the competency profile; identifies technology gaps; prioritises by "
+         "urgency; generates a prerequisite-aware plan; schedules around availability; PM reviews; schedule-change "
+         "events trigger recalculation."],
+    ]
+    boundaries = [
+        ["MB01", "The system must not automatically approve or reject employee promotions.",
+         "No promotion decision output. Promotion outcome and nomination fields are forbidden features."],
+        ["MB02", "The system must not independently determine probation failure.",
+         "No probation output or feature exists."],
+        ["MB03", "The system must not make autonomous termination or compensation decisions.",
+         "No termination or compensation output exists."],
+        ["MB04", "The system must not fabricate employee skills, performance feedback or evaluation results.",
+         "Unknown skills are not counted as met. Unsupported items are reported as warnings."],
+        ["MB05", "Quarantined records must not enter feature engineering or learning plan generation.",
+         "Quality gate quarantines records. EMP104 is blocked before the feature store."],
+        ["MB06", "Sensitive employee information must not reach unauthorised stakeholders.",
+         "Default-deny RBAC, sealed read boundary, PII masked before storage."],
+        ["MB07", "Employees must not be penalised for approved leave or rotational shifts.",
+         "Shift and leave inputs are not passed to the competency calculator (0.0 pp delta verified)."],
+        ["MB08", "Future evaluation outcomes must not be used when generating historical features.",
+         "Point-in-time filter at the as-of timestamp. Post-outcome keys stripped."],
+        ["MB09", "Learning module prerequisites must not be violated during schedule recalculation.",
+         "Prerequisite DAG is cycle-checked and topologically sorted (PREREQUISITE_DAG features)."],
+        ["MB10", "Previously generated plans, feature versions or schedules must not be silently overwritten.",
+         "Plan IDs are deterministic; an existing plan version is returned, not overwritten. Versions are in the run manifest."],
+        ["MB11", "Mandatory human review and approval checkpoints must not be bypassed.",
+         "Plans start as drafts. Schedule events wait for plan approval."],
+        ["MB12", "Unsupported AI-generated statements must not be treated as verified competency evidence.",
+         "Unverified skills raise warnings. Conflicts are tagged for SME review."],
+    ]
     return [
         para("2. Concept of operations (CONOPS)", H1),
-        para("The platform serves three learning tracks. Each track has a named employee in the sample run. "
-             "The outcome column reflects the latest run."),
-        table(["Track", "Employee", "Goal", "Outcome"], rows, [70, 60, 180, CONTENT_WIDTH - 310]),
+        para("The platform is a human-supervised decision-support system for three employee journeys: onboarding, "
+             "internal promotion and work-stack or PoC transition. The table shows the latest run for each track."),
+        table(["Track", "Employee", "Goal", "Outcome"], track_rows, [70, 60, 180, CONTENT_WIDTH - 310]),
         Spacer(1, 6),
-        para("Human-in-the-loop controls", H2),
+        para("Stakeholders and interactions", H2),
+        para("Responsibilities are from docs/conops.md section 2.2. Platform roles are the RBAC roles in "
+             "src/data_governance/access_control.py. Reviewer roles are the plan approval roles.", NOTE),
+        table(["Stakeholder", "Platform role (RBAC)", "Reviewer role", "Interaction with the platform"], personas,
+              [95, 95, 85, CONTENT_WIDTH - 275]),
+        para("Use cases", H2),
+        table(["Use case", "Trigger and stakeholders", "Operational workflow"], use_cases, [85, 150, CONTENT_WIDTH - 235]),
+        para("Execution modes", H2),
+        table(["Mode", "Sources", "Source IDs", "Use"], _mode_rows(), [70, 45, 150, CONTENT_WIDTH - 265]),
+        para("Exception handling", H2),
         *bullets([
-            "Every plan starts as a draft and is not approved automatically.",
-            "Schedule events wait for plan approval before any revision takes effect.",
-            "Requirements that cannot be verified from the sources are routed to SME review, not guessed.",
+            "Invalid, incomplete or inconsistent records are caught by the quality gate, quarantined and written to the audit log.",
+            "Quarantined records do not reach feature engineering or plan generation. Review items go to logs/human_review_queue.jsonl.",
+            "Corrected records can be resubmitted for validation and processing.",
         ]),
-        para("Must-not-do boundaries", H2),
+        para("Human-in-the-loop governance and responsibilities", H2),
         *bullets([
-            "Consumers do not read Silver, OLAP, vector or OLTP stores directly; access goes through governed services.",
-            "Shift patterns and approved leave are never passed to the competency calculator.",
-            "Features use only information available at the as-of timestamp. Post-outcome fields are stripped.",
-            "The system makes no automated promotion decision. Promotion-nomination fields are removed from features.",
+            "Every recommendation is a draft until an authorised reviewer approves it (OC09, MB11).",
+            "Schedule events that change a plan wait for plan approval before any revision takes effect.",
+            "Requirements that cannot be verified from the sources are reported as warnings for SME review, not treated as evidence (MB12).",
+            "Final decisions on promotion, probation and employment status remain under authorised human control (MB01 to MB03).",
+            "The AI system produces gap analysis, recommendations, draft rubrics and adaptive schedules. Managers and L&D partners approve recommendations. SME assessors evaluate competencies against rubrics.",
         ]),
+        para("Must-not-do boundaries and prototype controls", H2),
+        table(["ID", "Boundary (CONOPS section 2.10)", "Prototype control"], boundaries, [40, 215, CONTENT_WIDTH - 255]),
+        Spacer(1, 4),
+        para("Operational constraints", H2),
+        para("OC01 to OC12 cover employee availability, approved leave, shift patterns, project workload, assignment "
+             "deadlines, learning prerequisites, data quality, version consistency, human approval, privacy and access, "
+             "reviewer availability and schedule feasibility. They are listed in docs/conops.md section 2.9."),
     ]
 
 
@@ -267,11 +489,20 @@ def ingestion(st: dict) -> list:
         while len(row) < 4:
             row += ["", ""]
         cells.append(row)
+    fail_run, fail_rows = _failure_rows(_audit_events())
+    if fail_run:
+        failure = [
+            para(f"Events from run {fail_run}, which was started with --demo-failures. The standard run does not "
+                 "inject failures.", NOTE),
+            table(["Event", "Source", "Attempt", "Status", "Detail"], fail_rows,
+                  [115, 70, 45, 85, CONTENT_WIDTH - 315]),
+        ]
+    else:
+        failure = [para("No failure events are recorded in logs/ingestion_audit.jsonl.", NOTE)]
     return [
-        para("4. Ingestion and multi-layer storage", H1),
+        para("4. Ingestion, retry and storage", H1),
         *bullets([
-            f"Preflight checked configuration sections and schema files, and found {pre['raw_sources_found']} raw "
-            "source files. No synthetic data was generated for this run.",
+            f"Preflight checked configuration and schema files and found {pre['raw_sources_found']} raw source files.",
             f"The ingestion gate read {ing['sources_ingested']} sources and wrote {ing['bronze_records']} Bronze "
             f"records. {ing['quarantined_records']} records were quarantined, {ing['dlq_events']} events went to the "
             f"dead-letter queue, and {ing['human_review_items']} items were sent for human review.",
@@ -279,6 +510,26 @@ def ingestion(st: dict) -> list:
             "formal job description. Gaps found only in notes are tagged UNDOCUMENTED_UNSAID_GAP. Conflicts are "
             "tagged CONFLICT_WITH_JD. Both are kept for review.",
         ]),
+        para("Source inventory (DS01 to DS27)", H2),
+        para("From schemas/source_contracts.json, which records owner, format, ingestion mode and sensitivity for each source.", NOTE),
+        table(["ID", "Name", "Structure", "Format", "Owner", "Mode", "Sensitivity"], _source_rows(),
+              [38, 118, 66, 40, 80, 62, CONTENT_WIDTH - 404]),
+        para("Error handling and retry", H2),
+        *bullets([
+            "Transient errors (TransientIngestionError) are retried. The retry policy is 3 attempts, a 0.05 s base "
+            "delay and a backoff multiplier of 2.0.",
+            "Permanent errors (PermanentIngestionError) are not retried. The record or feed is routed to the "
+            "dead-letter queue (DLQ) with status QUARANTINED_DLQ.",
+            "The DLQ stores metadata only: source reference, error type and a fixed message. Payloads and raw error "
+            "text are not stored.",
+            "Quality-gate failures are quarantined, not retried. Corrected records can be resubmitted (CONOPS section 2.4).",
+            "Subject records covered by an erasure request are suppressed during ingestion "
+            "(ERASED_SUBJECT_RECORDS_SUPPRESSED).",
+            "Every attempt is written to logs/ingestion_audit.jsonl. The standard run injects no failures. "
+            "The --demo-failures flag adds one simulated transient error on DS20 (retried) and one corrupt feed "
+            "(routed to the DLQ).",
+        ]),
+        *failure,
         para("Records loaded into Silver by table", H2),
         table(["Table", "Rows", "Table", "Rows"], cells, [124, 124, 124, CONTENT_WIDTH - 372]),
     ]
@@ -288,33 +539,55 @@ def quality_and_governance(st: dict) -> list:
     gov = st["governance_checkpoint"]["output"]
     probes = gov["rbac_probes"]
     denied = sum(1 for probe in probes if probe["denied"])
+    run_id, quarantined = _quarantine_events(_audit_events())
     quarantine_rows = [
-        ["DS01", "REC-DS01-EMP104", "MISSING_WEEKLY_LEARNING_CAPACITY; MALFORMED_EMPLOYEE_CASE_QUARANTINED"],
-        ["DS02", "RES-EMP104", "MALFORMED_EMPLOYEE_CASE_QUARANTINED; PII_DETECTED_AND_MASKED (AADHAAR, EMAIL, PAN, PHONE)"],
-        ["DS05", "FB-INT-EMP104", "CONTRADICTORY_HR_FEEDBACK; MALFORMED_EMPLOYEE_CASE_QUARANTINED; PII_DETECTED_AND_MASKED (EMAIL)"],
-        ["DS07", "APR-EMP104-2026H1", "MALFORMED_EMPLOYEE_CASE_QUARANTINED"],
-        ["DS20", "CAL-EMP104", "MALFORMED_EMPLOYEE_CASE_QUARANTINED"],
+        [e["source_type"], e["record_id"], "; ".join(e["details"]["violations"])] for e in quarantined
     ]
+    code_counts = Counter(code for e in quarantined for code in e["details"]["violations"])
+    code_rows = [[code, str(n)] for code, n in code_counts.most_common()]
     dpdp_rows = [
         ["Purpose limitation and data minimisation", "Shift patterns and approved leave are not used for competency scores (0.0 pp change verified). Consumers read through governed services only.", "Limited to the three tracks in scope"],
         ["Security safeguards", "RBAC on direct store access. Sealed read boundary. PII masked before storage.", "No penetration test has been run"],
         ["Accuracy", "Quality gate with quarantine. Unverified requirements go to SME review.", "Depends on source data quality"],
-        ["Accountability", "Versioned plans, run manifests, plan rollback by version.", "Audit review process not defined"],
-        ["Notice, consent, grievance, retention", "Not implemented in the prototype.", "Needs legal and HR process input"],
+        ["Accountability", "Versioned plans and run manifests. Plans are not overwritten.", "Audit review process not defined"],
+        ["Notice, consent, grievance, retention", "Retention periods are defined and dry-run by default. Notice and consent are not implemented.", "Needs legal and HR process input"],
     ]
     return [
         para("5. Data quality, governance and privacy", H1),
         para(f"Governance checkpoint result: passed = {gov['passed']}. Ready employees: "
              f"{', '.join(gov['ready_employee_ids'])}. Not ready: {', '.join(gov['not_ready'])}. "
              f"Direct-access probes denied: {denied} of {len(probes)}."),
-        para("Quarantine example: EMP104", H2),
-        table(["Source", "Record", "Reason codes"], quarantine_rows, [50, 120, CONTENT_WIDTH - 170]),
-        para("Reason codes are taken from the Member 3 test fixtures in evidence/member3. Quarantined records are "
-             "excluded from Silver and from features.", NOTE),
+        para("Quality gate", H2),
+        *bullets([
+            "Each record is checked against the quality rules. Gate status is QUARANTINE when a blocking violation is "
+            "found, WARN when violations are found but none block, and PASS otherwise.",
+            "Quarantined records are excluded from Silver and from features (MB05). An employee whose profile is "
+            "quarantined is blocked before the feature store.",
+            "PII is detected and masked before storage. Pattern detectors: " + ", ".join(_pii_labels()) + ". "
+            "Keyed fields (for example email, phone, PAN and Aadhaar) are also masked.",
+            "The audit log records the JSON path of each masked field, not its value.",
+        ]),
+        para(f"Quarantine outcomes, latest ingestion run {run_id}", H2),
+        table(["Violation code", "Count"], code_rows, [CONTENT_WIDTH - 80, 80]),
+        Spacer(1, 4),
+        table(["Source", "Record", "Reason codes"], quarantine_rows, [50, 150, CONTENT_WIDTH - 200]),
+        para("Role-based access control", H2),
+        para("Access is default-deny. A request is granted only when the role is listed for the resource and the "
+             "scope rule passes. Interview notes and promotion data are highly restricted."),
+        table(["Role", "Resources", "Scope rule"], _rbac_rows(), [80, CONTENT_WIDTH - 230, 150]),
+        para("Resources that are not tied to one employee (catalogue, rubric templates, audit metadata, recovery, "
+             "retention, erasure, aggregates) need role membership only.", NOTE),
+        para("Retention", H2),
+        table(["Category", "Retention (days)"], _retention_rows(), [200, CONTENT_WIDTH - 200]),
+        para("Retention runs are dry-run by default. Nothing is deleted until an ADMIN applies a run. The periods are "
+             "prototype defaults that need HR and legal sign-off.", NOTE),
         para("Alignment with DPDP principles", H2),
         para("The table below maps controls in this prototype to DPDP-style principles. It is a design alignment, "
              "not a legal compliance certification."),
         table(["Principle", "Control in the prototype", "Limit"], dpdp_rows, [125, 230, CONTENT_WIDTH - 355]),
+        para("Open DPDP gaps (from docs/DPDP_IMPLEMENTATION_PLAN.md)", H2),
+        table(["ID", "Obligation area", "Gap today", "Owner", "Status"], _dpdp_gap_rows(),
+              [30, 95, 190, 100, CONTENT_WIDTH - 415]),
     ]
 
 
@@ -322,6 +595,8 @@ def features(st: dict) -> list:
     feat = st["feature_store"]["output"]
     audits = feat["audits"]
     blocked = feat["blocked_employees"]
+    registry = _json(FEATURE_REGISTRY)
+    feats = registry["features"]
     group_rows = [
         ["FITMENT_GAP", "17", "skill_match_rate, weighted_competency_gap_score, promotion_readiness_gap_score",
          "Strict point-in-time filter. Post-outcome keys stripped. One transform for offline and online."],
@@ -344,6 +619,27 @@ def features(st: dict) -> list:
             f"Temporal leakage prevention: {audits['temporal_leakage_prevention']}",
             f"Counterfactual fairness: {audits['counterfactual_fairness']}",
         ]),
+        para(f"Feature metadata ({len(feats)} features)", H2),
+        para(escape(f"Source: schemas/feature_registry.json, version {registry['registry_version']}, transformation hash "
+                    f"{registry['transformation_hash']}. Owner: {registry['owner']}.")),
+        table(["Feature", "Type", "Category", "Tracks"], _feature_meta_rows(feats),
+              [150, 120, 100, CONTENT_WIDTH - 370]),
+        para("Formulas and null handling", H2),
+        table(["Feature", "Source IDs", "Formula", "Null handling"], _feature_formula_rows(feats),
+              [110, 70, 175, CONTENT_WIDTH - 355]),
+        para("Safeguards", H2),
+        table(["Type", "Applies to", "Safeguard"], _safeguard_rows(feats), [55, 120, CONTENT_WIDTH - 175]),
+        para("Protected fields", H2),
+        *bullets([
+            "Forbidden leakage fields (never used as inputs): " + ", ".join(registry["forbidden_leakage_fields"]) + ".",
+            "Fairness-protected fields (never passed to the competency calculator): "
+            + ", ".join(registry["fairness_protected_fields"]) + ".",
+        ]),
+        para("Source-to-feature lineage", H2),
+        para("Each source is traced to the features that list it in source_ids. Names are from "
+             "schemas/source_contracts.json.", NOTE),
+        table(["Source", "Name", "Features", "Feature names"], _lineage_rows(feats),
+              [42, 130, 45, CONTENT_WIDTH - 217]),
     ]
 
 
@@ -437,12 +733,11 @@ def orchestration(data: dict, st: dict) -> list:
             f"Versions: dataset {escape(versions['dataset_version'])}, feature {escape(', '.join(versions['feature_version']))}, "
             f"rule {escape(', '.join(versions['rule_version']))}, configuration hash {escape(versions['config_hash'])}.",
             f"Plan versions: {', '.join(f'{emp} v{v}' for emp, v in obs['plan_versions'].items())}.",
-            "Rollback: each plan can be restored to an earlier version through the OLTP operational store, "
-            "with the acting user recorded.",
+            "Plan versions are kept as snapshots in the OLTP operational store (plan_version_snapshots) and are "
+            "not overwritten.",
             f"Drift triggers in this run: {escape(', '.join(drift))}. Comparison with a previous run: not available "
             "on the first run.",
-            "Drift thresholds are in config/metrics_config.yaml (drift section). The unverified-skill threshold was "
-            "raised from 3 to 8 after it fired on clean data.",
+            "Drift thresholds are in config/metrics_config.yaml. The unverified-skill limit (new_unverified_skills_max) is 8.",
         ]),
     ]
 
@@ -469,9 +764,11 @@ def testing() -> list:
     return [
         para("10. Verification", H1),
         *bullets([
-            "Full automated test suite: 473 tests passed on Python 3.14.1 (about 4 minutes).",
-            "The architecture test enforces package import rules, including plan_engine and observability.",
-            "The eight-stage pipeline run passed all stages.",
+            f"Full automated test suite: {TEST_COUNT} tests passed on Python 3.14.1 in {TEST_SECONDS} s "
+            "(evidence/pipeline/pytest_results.txt).",
+            "tests/test_member2_pipeline.py checks the retry sequence (TRANSIENT_FAILURE, TRANSIENT_FAILURE, RETRY_SUCCEEDED).",
+            "tests/test_architecture_segregation.py checks import rules between packages.",
+            "The eight-stage pipeline run passed all stages. The --demo-failures run exercised the retry and DLQ paths.",
             "The integrated Task 5 demo runs in a scratch project and writes outputs to data/outputs/task5_integrated.",
         ]),
     ]
@@ -483,19 +780,46 @@ def limitations() -> list:
         *bullets([
             "Data is synthetic or sample data. The prototype has not been tested on production HR data.",
             "The prototype is not certified against DPDP or any other regulation.",
-            "No POC_LEAD reviewer directory exists. PoC modules show NO_AUTHORISED_REVIEWER warnings.",
+            "POC modules (MOD-PY-301, MOD-LANG-302) are assigned to POC-01 (POC_LEAD, DS16). POC-01 is a placeholder "
+            "record: specialty and department are placeholders to be confirmed. If no POC lead is available, the plan "
+            "shows a NO_AUTHORISED_REVIEWER warning.",
             "Relevance and per-employee revision drift inputs are not fed by the end-to-end flow.",
+            "Code-level draft refresh is not implemented. If a reviewer or rubric input changes, an existing draft plan "
+            "with the same plan ID and version is returned unchanged.",
+            "authorize() checks the employee scope only for EMPLOYEE, MANAGER and SME_REVIEWER. LD_PARTNER, ADMIN and "
+            "FEATURE_PIPELINE receive role-level access to employee-linked resources. Narrowing this is an open item.",
+            "Standard runs inject no failures. Retry and DLQ evidence in section 4 comes from a --demo-failures run.",
             "Not every success metric is measured in this run. See docs/success_metrics.md for the full list.",
             "Prefect, the Streamlit dashboard and the demo video are not produced in this submission.",
-            "The evidence file evidence/pipeline/pytest_results.txt is from an older Python 3.11 run (418 passed). "
-            "It should be regenerated.",
         ]),
+    ]
+
+
+def supporting_files() -> list:
+    rows = [
+        ["docs/conops.md", "Stakeholders, use cases UC01 to UC03, constraints OC01 to OC12, must-not-do boundaries MB01 to MB12"],
+        ["docs/data_source_mapping.md", "Source mapping DS01 to DS27, employee journeys, storage mapping, provenance and privacy fields"],
+        ["schemas/source_contracts.json", "Contract for each source: structure, format, owner, ingestion mode, sensitivity"],
+        ["schemas/feature_registry.json", "26 feature definitions: type, category, tracks, sources, formula, null handling, safeguards"],
+        ["schemas/governance_policy.json", "Retention periods by data category (dry-run by default)"],
+        ["docs/DPDP_IMPLEMENTATION_PLAN.md", "Privacy owners, controls, gaps G1 to G10 and the implementation sequence"],
+        ["config/metrics_config.yaml", "Drift and quality thresholds, including the unverified-skill limit"],
+        ["logs/ingestion_audit.jsonl", "Audit events for every ingestion run, including retries, DLQ and quarantine"],
+        ["logs/pipeline_flow_report.json", "Stage status, durations and version manifest for the latest run"],
+        ["docs/system_architecture.md, docs/LLD.md", "Architecture and low-level design"],
+        ["docs/success_metrics.md", "Success metrics and targets"],
+        ["docs/REPRODUCIBILITY.md", "Setup, test and rerun steps"],
+    ]
+    return [
+        para("12. Supporting repository files", H1),
+        para("The files below hold the detail behind this report. Each is in the repository and can be read directly."),
+        table(["File", "What it contains"], rows, [190, CONTENT_WIDTH - 190]),
     ]
 
 
 def reproduce() -> list:
     return [
-        para("12. Reproducing this report", H1),
+        para("13. Reproducing this report", H1),
         para("Run these commands from the repository root:"),
         para(escape("& '.\\.venv\\Scripts\\python.exe' -m src.run_pipeline"), CODE),
         para(escape("& '.\\.venv\\Scripts\\python.exe' -m pytest"), CODE),
@@ -529,6 +853,7 @@ def build() -> Path:
         *trade_offs(),
         *testing(),
         *limitations(),
+        *supporting_files(),
         *reproduce(),
     ]
     OUTPUT_PDF.parent.mkdir(parents=True, exist_ok=True)

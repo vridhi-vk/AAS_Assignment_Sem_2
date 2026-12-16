@@ -378,6 +378,7 @@ class SilverStore:
                 "display_name": dec.scrubbed_payload["display_name"],
                 "specialty_domain": dec.scrubbed_payload["specialty_domain"],
                 "department": dec.scrubbed_payload["department"],
+                "reviewer_role": dec.scrubbed_payload.get("reviewer_role") or "SME_ASSESSOR",
                 "dataset_version": dataset_version,
             }
             for _rec, dec in accepted_by_sid.get("DS16", [])

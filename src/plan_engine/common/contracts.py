@@ -214,6 +214,7 @@ class ModuleRubric:
     criteria: list[RubricCriterion]
     pass_threshold: float
     reviewer_id: Optional[str]
+    reviewer_role: Optional[str] = None  # additive; DS15 designated_reviewer_role
 
 
 @dataclass

@@ -69,6 +69,7 @@ ENUM_RULES: dict[tuple[str, str], frozenset[str]] = {
     ("DS08", "visibility_scope"): frozenset({"HR_RESTRICTED", "MANAGER_AND_LND"}),
     ("DS12", "ramp_up_urgency"): SEVERITY_VALUES,
     **{(sid, "load_severity"): SEVERITY_VALUES for sid in ("DS18", "DS19", "DS20", "DS21", "DS22", "DS23")},
+    ("DS16", "reviewer_role"): frozenset({"SME_ASSESSOR", "POC_LEAD"}),
 }
 
 # Identifier fields: letters/digits plus . _ - (no whitespace or markup), max 64 chars.
