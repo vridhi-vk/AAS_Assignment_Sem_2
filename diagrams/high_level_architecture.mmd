@@ -29,7 +29,7 @@ flowchart TD
 
     subgraph FEATURES["Member 4 - Feature Layer"]
         FE["Feature Engineering"]
-        FS["Unified Feature Registry"]
+        FS["Unified Feature Store - offline + online, GovernedFeatureAccess"]
     end
 
     subgraph PLANNING["Member 5 - Decision Support"]
@@ -39,7 +39,7 @@ flowchart TD
     end
 
     subgraph CONTROL["Member 1 - Cross-Cutting Controls"]
-        ORCH["Prefect Orchestration"]
+        ORCH["Flow runner src/run_pipeline.py - Prefect wrapper planned"]
         VER["Version Management"]
         MON["Logging and Monitoring"]
         EV["Schedule Event Listener"]
@@ -47,7 +47,7 @@ flowchart TD
     end
 
     subgraph UI["Presentation and Human Review"]
-        APP["Streamlit Application"]
+        APP["Streamlit Review UI - planned"]
         HUMAN{"Manager or L&D Approval"}
         ACTIVE["Approved Learning Plan"]
     end

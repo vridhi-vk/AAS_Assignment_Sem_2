@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from src.quality_governance import Member3QualityGate
-from src.quality_governance.context import build_validation_context
-from src.quality_governance.feedback_conflicts import detect_feedback_conflicts, write_review_queue
+from src.data_governance import Member3QualityGate
+from src.data_governance.context import build_validation_context
+from src.data_governance.feedback_conflicts import detect_feedback_conflicts, write_review_queue
 
 from tests.conftest import make_bronze
 
@@ -121,9 +121,9 @@ def test_negation_is_not_treated_as_positive(notes):
 
 
 # ---- hardening: every unresolved conflict becomes an explicit, provenance-carrying human-review item ------
-from src.quality_governance.feedback_conflicts import REVIEW_DECISIONS, ReviewQueue  # noqa: E402
-from src.quality_governance.readiness import evaluate_employee_readiness  # noqa: E402
-from src.quality_governance.secure_access import AccessDenied, Identity  # noqa: E402
+from src.data_governance.feedback_conflicts import REVIEW_DECISIONS, ReviewQueue  # noqa: E402
+from src.data_governance.readiness import evaluate_employee_readiness  # noqa: E402
+from src.data_governance.secure_access import AccessDenied, Identity  # noqa: E402
 
 
 def test_explicit_contradiction_without_any_second_record_is_still_queued_for_review():

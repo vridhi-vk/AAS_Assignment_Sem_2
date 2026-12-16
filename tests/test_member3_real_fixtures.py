@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.quality_governance import Member3QualityGate
-from src.storage.validation_contract import BronzeRecord
+from src.data_governance import Member3QualityGate
+from src.data_ingestion.storage.validation_contract import BronzeRecord
 
 
 def _record(source_id, payload, index):

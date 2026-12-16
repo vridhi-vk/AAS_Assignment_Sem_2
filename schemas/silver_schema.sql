@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS record_lineage (
 CREATE TABLE IF NOT EXISTS employees (
     employee_id          TEXT PRIMARY KEY,
     display_name         TEXT NOT NULL,
-    scenario_type        TEXT NOT NULL CHECK (scenario_type IN ('ONBOARDING', 'PROMOTION', 'POC_SHIFT', 'MALFORMED', 'HISTORICAL')),
+    scenario_type        TEXT NOT NULL CHECK (scenario_type IN ('ONBOARDING', 'PROMOTION', 'POC_SHIFT', 'HISTORICAL')),
     current_role         TEXT NOT NULL,
     target_role          TEXT NOT NULL,
     current_role_id      TEXT,
@@ -128,6 +128,7 @@ CREATE TABLE IF NOT EXISTS project_delivery_history (
     delivery_outcome     TEXT NOT NULL,
     completed_date       TEXT NOT NULL,
     source_id            TEXT NOT NULL,
+    event_timestamp      TEXT NOT NULL,
     dataset_version      TEXT NOT NULL
 );
 
@@ -140,6 +141,7 @@ CREATE TABLE IF NOT EXISTS tech_stack_assignments (
     ramp_up_urgency      TEXT NOT NULL,
     target_delivery_date TEXT NOT NULL,
     source_id            TEXT NOT NULL,
+    event_timestamp      TEXT NOT NULL,
     dataset_version      TEXT NOT NULL
 );
 
@@ -227,6 +229,7 @@ CREATE TABLE IF NOT EXISTS unsaid_and_poc_reconciliations (
     inferred_skills_json TEXT NOT NULL,
     reconciliation_status TEXT NOT NULL CHECK (reconciliation_status IN ('ALIGNED_WITH_JD', 'UNDOCUMENTED_UNSAID_GAP', 'WORKSTACK_DELTA', 'CONFLICT_WITH_JD')),
     review_required      INTEGER NOT NULL DEFAULT 1,
-    reconciled_at        TEXT NOT NULL,
+    source_event_timestamp TEXT NOT NULL,  -- effective time of the source document / assignment (point-in-time key)
+    reconciled_at        TEXT NOT NULL,    -- pipeline wall clock; never a point-in-time key
     dataset_version      TEXT NOT NULL
 );

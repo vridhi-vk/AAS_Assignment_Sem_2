@@ -3,9 +3,9 @@ from datetime import date
 
 import pytest
 
-from src.quality_governance import Member3QualityGate
-from src.quality_governance.context import build_validation_context
-from src.quality_governance.versioning import JDVersionRegistry, RubricRegistry, assess_assessment_traceability
+from src.data_governance import Member3QualityGate
+from src.data_governance.context import build_validation_context
+from src.data_governance.versioning import JDVersionRegistry, RubricRegistry, assess_assessment_traceability
 
 from tests.conftest import make_bronze
 

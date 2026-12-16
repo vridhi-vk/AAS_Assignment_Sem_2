@@ -1,22 +1,22 @@
-# Member 5 integration: learning plans, evaluation criteria and schedule recalculation
+﻿# Member 5 integration: learning plans, evaluation criteria and schedule recalculation
 
 ## Data flow
 
 ```
-Ingestion (M2) -> Silver ──► SecureDataAccessService (M3, RBAC, audited)
-                                   │  get_profile / get_learning_context / get_competency_catalogue
-                                   │  get_learning_modules / get_rubric_templates / get_reviewer_directory
-                                   │  get_planning_context
-                                   ▼
-                        SilverPlanningAdapter  ──►  FeatureRecord + CleanBundle (+ pending events)
-                                   ▼
-                        build_draft_plan / schedule engine (src/learning_plan, src/scheduling)
-                                   ▼
-        PlanStateStore (engine ledger)  ──mirror──►  OperationalSink ──► M2 OLTP (system of record)
+Ingestion (M2) -> Silver â”€â”€â–º SecureDataAccessService (M3, RBAC, audited)
+                                   â”‚  get_profile / get_learning_context / get_competency_catalogue
+                                   â”‚  get_learning_modules / get_rubric_templates / get_reviewer_directory
+                                   â”‚  get_planning_context
+                                   â–¼
+                        SilverPlanningAdapter  â”€â”€â–º  FeatureRecord + CleanBundle (+ pending events)
+                                   â–¼
+                        build_draft_plan / schedule engine (src/plan_engine/learning_plan, src/plan_engine/scheduling)
+                                   â–¼
+        PlanStateStore (engine ledger)  â”€â”€mirrorâ”€â”€â–º  OperationalSink â”€â”€â–º M2 OLTP (system of record)
 ```
 
-`LearningPlanService` (`src/integration/service.py`) orchestrates this. Run as `Identity("LD_PARTNER", "LD-PLAN-ENGINE")`.
-Task 5 reads only through the M3 service; the architectural test in `tests/test_member3_read_boundary.py` still passes.
+`LearningPlanService` (`src/plan_engine/integration/service.py`) orchestrates this. Run as `Identity("LD_PARTNER", "LD-PLAN-ENGINE")`.
+Task 5 reads only through the M3 service; `tests/test_architecture_segregation.py` and the M3 read-boundary tests still pass.
 
 ## Human-in-the-loop
 - Plans are created as drafts (`DRAFT_PENDING_APPROVAL` in M2). `submit_for_review` then `activate_plan` need a named human.
@@ -40,26 +40,41 @@ Task 5 reads only through the M3 service; the architectural test in `tests/test_
 - `weekly_bandwidth_hours` in M2 stays the baseline; temporary changes are on the event row (`old/new_weekly_hours`).
 - Open-ended events use `9999-12-31` as `effective_end_date` (NOT NULL in M2).
 - Duplicates, conflicts and technical failures are not mirrored (M2 `save_schedule_event` is `INSERT OR REPLACE`).
-- The engine keeps its own ledger (`src/scheduling/state_store.py`) because the M3 boundary seals M2 reads and the engine
+- The engine keeps its own ledger (`src/plan_engine/scheduling/state_store.py`, persisted at `storage/plan_engine/plan_state.db`) because the M3 boundary seals M2 reads and the engine
   needs idempotency, stale-event detection and pending revisions.
 
-## Interim assumptions (no M4 feature store or M1 orchestrator exists yet)
-- A1 A skill listed in `existing_skills_json` has an unknown level (null); a required skill not listed is level 0 (verified gap).
-- A2 Required level is the DS04 row for the target JD, else 3.
-- A3 A module's target level is the highest DS04 level for its skill, else 3.
-- A4 Priority: critical if DS12 urgency is CRITICAL, high if DS04 weight is at least 0.35, else normal.
-- A5 Reviewers: reporting manager from DS01 `manager_id` (role `REPORTING_MANAGER`); SMEs from DS16 (`SME_ASSESSOR`, skills
-  parsed from `specialty_domain`). There is no `POC_LEAD` directory, so those modules carry a `NO_AUTHORISED_REVIEWER` warning.
-- Availability: baseline = profile `weekly_learning_hours`; schedule signals at or before `as_of` are applied, newer ones are
-  pending events.
-- Quarantined or non-plannable employees (e.g. EMP104) get `PlanningNotApplicable`, never a guessed plan.
+## Package layout and flow stages
+All Task 5 code is in `src/plan_engine/` (`common`, `learning_plan`, `scheduling`, `integration`, `stage.py`). It reads other
+members only through `secure_access`, `composition`, `GovernedFeatureAccess` and one M2 exception class; the architecture test enforces this.
+`src/plan_engine/stage.py` holds pure stage functions; `src/run_pipeline.py` wraps them as two stages:
+- `plan_generation`: a draft plan for every governance-cleared, feature-materialised employee. Quarantined employees (EMP104)
+  get `NO_VALIDATED_PROFILE`; the stage fails if a cleared employee has no plan or a plan took longer than 30 s.
+- `schedule_event_listener`: DS23 events go to the engine. Events for an employee whose plan nobody has approved are held
+  (`awaiting_plan_approval`), because the processor would otherwise record a permanent `deferred`. Each delivered event is checked
+  against the 5 s target. A revision stays `pending_review` until a human approves it.
+
+## M2 versioning
+- M2 plan version equals the engine `schedule_version`; an approved revision becomes plan version 2 with one timeline diff.
+- Plans carry `feature_id`, `feature_version`, `rule_version`, `lineage_id` and `created_by` (the planner identity).
+- The sink treats `ScheduleEventConflict` (same event id, different payload) as a non-mirrored conflict.
+
+## Assumptions
+- Features come from M4 (`GovernedFeatureAccess.get_features_as_of`); no feature means `NO_FEATURES_AT_AS_OF` and no plan.
+- Skill gaps, priorities, unverified skills, prerequisite order and baseline weekly hours are taken from the M4 record as is.
+  Skills M4 cannot verify become `UNVERIFIED_SKILL_REVIEW_REQUIRED:<skill>` warnings, not guessed levels.
+- Reviewers: reporting manager from DS01 `manager_id` (`REPORTING_MANAGER`); SMEs from DS16 (`SME_ASSESSOR`). There is no
+  `POC_LEAD` directory, so those modules carry `NO_AUTHORISED_REVIEWER`.
+- Availability: M3 `get_planning_context` supplies schedule signals. DS23 live events (and any signal newer than `as_of`) are
+  pending events; the rest become leave windows or capacity overrides.
 
 ## Additive M3 methods (`secure_access.py`)
-`get_learning_modules`, `get_reviewer_directory`, `get_planning_context` with RBAC as for learning-plan resources.
+`get_reviewer_directory` and `get_planning_context`, guarded as learning-plan resources (`rubric_templates`, `own_learning_plan` / `team_learning_plan`).
+Nothing else in M3 changed.
 
 ## Run
 ```
-python -m src.demo_task5_integrated     # real pipeline, writes data/outputs/task5_integrated
-python -m src.demo_task5                # standalone engine on mock fixtures
+python -m src.run_pipeline                      # whole flow incl. plans, event listener, observability
+python -m scripts.demo_task5_integrated         # real flow + human approvals, writes data/outputs/task5_integrated
+python -m src.plan_engine.demo_task5            # standalone engine on mock fixtures, writes data/outputs/task5
 python -m pytest -q
 ```

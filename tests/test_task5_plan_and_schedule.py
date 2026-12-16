@@ -3,17 +3,17 @@ from datetime import date, timedelta
 
 import pytest
 
-from src.common.contracts import ScheduleEvent, to_dict
-from src.common.fixtures import load_clean_bundle, load_event, load_features
-from src.learning_plan import build_draft_plan, generate_plan, generate_rubrics
-from src.scheduling.event_processor import ScheduleEventProcessor, validate_event
-from src.scheduling.scheduler import (
+from src.plan_engine.common.contracts import ScheduleEvent, to_dict
+from src.plan_engine.common.fixtures import load_clean_bundle, load_event, load_features
+from src.plan_engine.learning_plan import build_draft_plan, generate_plan, generate_rubrics
+from src.plan_engine.scheduling.event_processor import ScheduleEventProcessor, validate_event
+from src.plan_engine.scheduling.scheduler import (
     check_prerequisite_compliance,
     daily_capacity,
     generate_schedule,
     recalculate_schedule,
 )
-from src.scheduling.state_store import PlanStateStore
+from src.plan_engine.scheduling.state_store import PlanStateStore
 
 CASES = {
     "EMP101": ["MOD-STATS", "MOD-ML", "MOD-GIT", "MOD-DOCKER"],
@@ -133,7 +133,7 @@ def test_capacity_drop_extends_timeline():
 
 
 def test_capacity_resumes_after_temporary_event():
-    from src.scheduling.scheduler import apply_event_to_availability
+    from src.plan_engine.scheduling.scheduler import apply_event_to_availability
 
     clean = load_clean_bundle("EMP101")
     updated = apply_event_to_availability(clean.availability, load_event("EVT-001"))

@@ -1,6 +1,6 @@
 {
   "event_id": "EVT-SCH-EMP101",
-  "plan_id": "PLAN-7e3d0d48-49fd-5f9e-a773-bddfe88a28dc",
+  "plan_id": "PLAN-0c434f78-211f-520c-ae19-e1713b90fb69",
   "plan_version": 1,
   "previous_schedule_version": 1,
   "schedule_version": 2,
@@ -10,31 +10,31 @@
   "timeline_diff": [
     {
       "module_id": "MOD-DOCKER-102",
-      "old_start": "2026-12-09",
-      "old_end": "2026-12-18",
-      "new_start": "2026-12-09",
-      "new_end": "2026-12-22",
-      "old_evaluation": "2026-12-18",
-      "new_evaluation": "2026-12-22"
+      "old_start": "2026-12-10",
+      "old_end": "2026-12-22",
+      "new_start": "2026-12-10",
+      "new_end": "2026-12-28",
+      "old_evaluation": "2026-12-22",
+      "new_evaluation": "2026-12-28"
     },
     {
       "module_id": "MOD-ML-103",
-      "old_start": "2026-12-21",
-      "old_end": "2026-12-30",
-      "new_start": "2026-12-22",
-      "new_end": "2027-01-04",
-      "old_evaluation": "2026-12-30",
-      "new_evaluation": "2027-01-04"
+      "old_start": "2026-12-22",
+      "old_end": "2026-12-31",
+      "new_start": "2026-12-28",
+      "new_end": "2027-01-05",
+      "old_evaluation": "2026-12-31",
+      "new_evaluation": "2027-01-05"
     }
   ],
-  "lineage_id": "LIN-4cf8f7b0-d439-5388-9822-902e30f7c283",
+  "lineage_id": "LIN-99e96fb4-2b04-5a7a-9498-960b8f549f43",
   "revised_plan": {
-    "plan_id": "PLAN-7e3d0d48-49fd-5f9e-a773-bddfe88a28dc",
+    "plan_id": "PLAN-0c434f78-211f-520c-ae19-e1713b90fb69",
     "plan_version": 1,
     "employee_id": "EMP101",
     "scenario_type": "onboarding",
-    "feature_id": "FEAT-INTERIM-EMP101-None",
-    "lineage_id": "LIN-7e3d0d48-49fd-5f9e-a773-bddfe88a28dc",
+    "feature_id": "FEAT-EMP101-32037B0D42",
+    "lineage_id": "LIN-0c434f78-211f-520c-ae19-e1713b90fb69",
     "approval_status": "active",
     "schedule_version": 2,
     "modules": [
@@ -48,9 +48,10 @@
         "duration_hours": 3.0,
         "prerequisite_module_ids": [],
         "source_record_ids": [
-          "MAT-AI-DCK",
-          "MAT-AI-GIT",
-          "MAT-AI-ML"
+          "DS03:JD-AI-ENG@v2.0",
+          "DS04:MAT-AI-DCK",
+          "DS04:MAT-AI-GIT",
+          "DS04:MAT-AI-ML"
         ],
         "rubric": {
           "rubric_id": "RUB-GIT-101",
@@ -72,9 +73,9 @@
           "pass_threshold": 80.0,
           "reviewer_id": "MGR-501"
         },
-        "planned_start": "2026-12-07",
-        "planned_end": "2026-12-09",
-        "evaluation_date": "2026-12-09",
+        "planned_start": "2026-12-08",
+        "planned_end": "2026-12-10",
+        "evaluation_date": "2026-12-10",
         "completion_status": "pending",
         "hours_completed": 0.0,
         "selection_reason": "gap:SK-GIT;prerequisite_of:MOD-DOCKER-102"
@@ -91,8 +92,9 @@
           "MOD-GIT-101"
         ],
         "source_record_ids": [
-          "MAT-AI-DCK",
-          "MAT-AI-ML"
+          "DS03:JD-AI-ENG@v2.0",
+          "DS04:MAT-AI-DCK",
+          "DS04:MAT-AI-ML"
         ],
         "rubric": {
           "rubric_id": "RUB-DOCKER-102",
@@ -114,9 +116,9 @@
           "pass_threshold": 80.0,
           "reviewer_id": "SME-01"
         },
-        "planned_start": "2026-12-09",
-        "planned_end": "2026-12-22",
-        "evaluation_date": "2026-12-22",
+        "planned_start": "2026-12-10",
+        "planned_end": "2026-12-28",
+        "evaluation_date": "2026-12-28",
         "completion_status": "pending",
         "hours_completed": 0.0,
         "selection_reason": "gap:SK-DOCKER;prerequisite_of:MOD-ML-103"
@@ -133,7 +135,8 @@
           "MOD-DOCKER-102"
         ],
         "source_record_ids": [
-          "MAT-AI-ML"
+          "DS03:JD-AI-ENG@v2.0",
+          "DS04:MAT-AI-ML"
         ],
         "rubric": {
           "rubric_id": "RUB-ML-103",
@@ -155,18 +158,24 @@
           "pass_threshold": 82.0,
           "reviewer_id": "SME-01"
         },
-        "planned_start": "2026-12-22",
-        "planned_end": "2027-01-04",
-        "evaluation_date": "2027-01-04",
+        "planned_start": "2026-12-28",
+        "planned_end": "2027-01-05",
+        "evaluation_date": "2027-01-05",
         "completion_status": "pending",
         "hours_completed": 0.0,
         "selection_reason": "gap:SK-ML"
       }
     ],
-    "schedule_start": "2026-12-07",
+    "schedule_start": "2026-12-08",
     "target_deadline": null,
     "feasible": true,
-    "warnings": [],
+    "warnings": [
+      "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-AGILE-TRIAGE",
+      "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-DVC-MODEL-REGISTRY",
+      "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-MODEL-DRIFT-MONITORING",
+      "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-STAKEHOLDER-COMMUNICATION",
+      "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-TECHNICAL-DOCUMENTATION"
+    ],
     "rule_version": "1.0"
   }
 }

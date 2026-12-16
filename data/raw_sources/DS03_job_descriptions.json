@@ -45,6 +45,25 @@
     "event_timestamp": "2026-02-01T00:00:00Z"
   },
   {
+    "record_id": "REC-DS03-SWE-L2",
+    "jd_id": "JD-SWE-L2",
+    "jd_version": "v2.0",
+    "role_title": "Software Engineer",
+    "role_level": "L2",
+    "department": "Core Platform Engineering",
+    "is_active": true,
+    "required_skills": [
+      "Python",
+      "SQL",
+      "REST APIs"
+    ],
+    "responsibilities": [
+      "Build and maintain Python REST services and SQL data access for platform squads."
+    ],
+    "effective_from": "2025-01-01",
+    "event_timestamp": "2025-01-01T00:00:00Z"
+  },
+  {
     "record_id": "REC-DS03-DOTNET",
     "jd_id": "JD-DOTNET-DEV",
     "jd_version": "v1.5",

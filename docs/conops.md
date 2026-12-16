@@ -15,7 +15,8 @@ The system operates as a human-supervised decision-support platform, ensuring th
 | Employee | Provides competency information, participates in learning activities and completes assessments. |
 | Human Resources | Provides employee records, resumes, job descriptions and onboarding information. |
 | Reporting Manager | Provides competency expectations, feedback and approval of learning recommendations. |
-| Project Manager | Provides project requirements, workload constraints and schedule-change events. |
+| Hiring Manager | Provides interview feedback (positives and areas of improvement) for new joiners; reviews onboarding plans. |
+| Project / PoC Manager | Provides project or PoC requirements, assignment briefs, workload constraints and schedule-change events; reviews work-stack plans. |
 | L&D Team | Maintains learning resources and reviews personalised learning plans. |
 | Subject Matter Expert | Reviews evaluation rubrics and assesses demonstrated competencies. |
 | System Administrator | Maintains operational reliability, access control, monitoring and auditability. |
@@ -91,11 +92,11 @@ Corrected records may be resubmitted for validation and processing.
 
 ### Batch Mode
 
-Scheduled processing of employee records, competency updates, job descriptions and learning resources to maintain updated employee competency profiles.
+Scheduled processing of employee records, competency updates, job descriptions and learning resources to maintain updated employee competency profiles, e.g. pre-joining preparation for upcoming new hires and periodic promotion sweeps.
 
 ### On-Demand Mode
 
-Authorised users initiate competency assessment and learning plan generation for individual employees or specific scenarios.
+Authorised users initiate competency assessment and learning plan generation for individual employees or specific scenarios, e.g. after a Week-1 check-in, on a promotion nomination, or when an employee is tagged to a PoC or assignment.
 
 ### Event-Driven Mode
 

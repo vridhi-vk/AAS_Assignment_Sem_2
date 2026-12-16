@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from src.quality_governance.access_control import AccessRequest, authorize
-from src.quality_governance.secure_access import AccessDenied, Identity, SecureDataAccessService
+from src.data_governance.access_control import AccessRequest, authorize
+from src.data_governance.secure_access import AccessDenied, Identity, SecureDataAccessService
 
 
 @pytest.fixture

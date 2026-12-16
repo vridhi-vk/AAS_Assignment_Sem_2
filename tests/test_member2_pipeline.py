@@ -12,11 +12,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.ingestion.generate_synthetic_data import write_synthetic_dataset
-from src.ingestion.pipeline import Member2IngestionPipeline
-from src.storage.validation_contract import BronzeRecord, ValidationDecision
-from src.utils.audit_logger import StructuredAuditLogger
-from src.utils.retry_handler import RetryPolicy, TransientIngestionError, execute_with_retry
+from src.data_ingestion.ingestion.generate_synthetic_data import write_synthetic_dataset
+from src.data_ingestion.ingestion.pipeline import Member2IngestionPipeline
+from src.data_ingestion.storage.validation_contract import BronzeRecord, ValidationDecision
+from src.data_ingestion.utils.audit_logger import StructuredAuditLogger
+from src.data_ingestion.utils.retry_handler import RetryPolicy, TransientIngestionError, execute_with_retry
 
 
 class MockExternalMember3Gate:

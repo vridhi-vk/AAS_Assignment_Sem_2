@@ -3,9 +3,9 @@ import copy
 
 import pytest
 
-from src.quality_governance import Member3QualityGate
-from src.quality_governance.context import build_validation_context
-from src.quality_governance.schedule_rules import (
+from src.data_governance import Member3QualityGate
+from src.data_governance.context import build_validation_context
+from src.data_governance.schedule_rules import (
     AVAILABLE, FEED_EMPTY, FEED_FAILED, FEED_MISSING, INVALID_RECORD, NO_RECORD_FOR_EMPLOYEE,
     VALID_ZERO_AVAILABILITY, classify_schedule_state,
 )
@@ -135,7 +135,7 @@ def test_unexpected_internal_error_fails_closed_without_leaking_payload(gate, mo
     def boom(*_args, **_kwargs):
         raise RuntimeError(f"leaked {secret}")
 
-    monkeypatch.setattr("src.quality_governance.gate.validate_schema", boom)
+    monkeypatch.setattr("src.data_governance.gate.validate_schema", boom)
     result = run(gate, "DS01", {**VALID_DS01, "display_name": secret})
     assert result.status == "QUARANTINE"
     assert result.violations == ["GATE_INTERNAL_ERROR:RuntimeError"]

@@ -5,8 +5,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.quality_governance import Member3QualityGate
-from src.quality_governance.readiness import evaluate_employee_readiness, is_feature_eligible
+from src.data_governance import Member3QualityGate
+from src.data_governance.readiness import evaluate_employee_readiness, is_feature_eligible
 
 from tests.conftest import build_project, run_pipeline
 

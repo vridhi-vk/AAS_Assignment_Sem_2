@@ -1,0 +1,12 @@
+Recorded after the code-review fixes (see docs/REVIEW_FIXES.md). Command: python -m pytest -q
+
+--- Python 3.13
+Python 3.13.18
+419 passed in 78.51s (0:01:18)
+
+--- Python 3.11
+Python 3.11.18
+418 passed, 1 skipped in 79.66s (0:01:19)
+(the 1 skip on 3.11 is tests/test_python_compat.py::test_no_fstring_reuses_its_own_quote_character, which needs the 3.12+ tokenizer; on 3.11 the same guarantee comes from every file compiling)
+
+Packages: pandas 2.3.3, duckdb 2.0.1, chromadb 1.5.9, pyarrow 26.0.1, pytest 9.2.0

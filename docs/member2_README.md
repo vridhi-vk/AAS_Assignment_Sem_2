@@ -17,7 +17,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 python -m compileall -q src tests
-python -m src.demo_member2
+python -m src.data_ingestion.demo_member2
 python -m pytest -q
 ```
 
@@ -26,7 +26,7 @@ On Linux/macOS:
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 -m src.demo_member2
+python3 -m src.data_ingestion.demo_member2
 python3 -m pytest -q
 ```
 

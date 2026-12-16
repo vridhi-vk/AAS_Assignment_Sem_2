@@ -4,9 +4,9 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from src.quality_governance.recovery import QuarantineRecoveryService, RecoveryError
-from src.quality_governance.retention import purge_expired_quarantine
-from src.quality_governance.secure_access import AccessDenied, Identity
+from src.data_governance.recovery import QuarantineRecoveryService, RecoveryError
+from src.data_governance.retention import purge_expired_quarantine
+from src.data_governance.secure_access import AccessDenied, Identity
 
 from tests.conftest import AS_OF
 
@@ -163,7 +163,7 @@ def test_expired_quarantine_metadata_is_purged_only_when_not_a_dry_run(tmp_path,
     dry = purge_expired_quarantine(root, retention_days=180)
     assert dry == {"retention_days": 180, "expired": 1, "retained": len(entries) - 1, "dry_run": True}
     assert len(path.read_text().splitlines()) == len(entries)
-    from src.quality_governance.audit import GovernanceAuditLogger
+    from src.data_governance.audit import GovernanceAuditLogger
     audit = GovernanceAuditLogger(tmp_path / "ret.jsonl")
     real = purge_expired_quarantine(root, retention_days=180, dry_run=False, audit=audit)
     assert real["expired"] == 1 and len(path.read_text().splitlines()) == len(entries) - 1

@@ -3,13 +3,13 @@ import json
 
 import pytest
 
-from src.quality_governance import Member3QualityGate
-from src.quality_governance.audit import GovernanceAuditLogger
-from src.quality_governance.privacy import (
+from src.data_governance import Member3QualityGate
+from src.data_governance.audit import GovernanceAuditLogger
+from src.data_governance.privacy import (
     CONFIDENTIAL_HR, EMPLOYEE_PERSONAL, HANDLING_POLICY, HIGHLY_RESTRICTED, PUBLIC_INTERNAL,
     classify_field, classify_payload, redact_text, sanitize_for_log, scrub,
 )
-from src.storage.validation_contract import QuarantineStore
+from src.data_ingestion.storage.validation_contract import QuarantineStore
 
 from tests.conftest import make_bronze
 
@@ -155,7 +155,7 @@ def test_number_ranges_without_a_phone_cue_are_not_masked(text):
 
 
 def owner(display_name="Rohan Kulkarni"):
-    from src.quality_governance.privacy import name_pattern
+    from src.data_governance.privacy import name_pattern
     return name_pattern([display_name])
 
 
@@ -179,7 +179,7 @@ def test_other_peoples_names_and_short_or_generic_name_parts_are_not_detected():
 
 
 def test_gate_masks_the_record_owners_name_in_notes_and_flags_the_masking(tmp_path):
-    from src.quality_governance.context import build_validation_context
+    from src.data_governance.context import build_validation_context
     profile = make_bronze("DS01", {
         "record_id": "R1", "employee_id": "E7", "display_name": "Meera Nair", "scenario_type": "POC_SHIFT",
         "current_role": ".NET Developer", "target_role": "GenAI PoC", "target_role_id": "POC-GENAI-01",

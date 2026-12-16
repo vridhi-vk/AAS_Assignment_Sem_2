@@ -8,10 +8,10 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.quality_governance.audit import safe_ref
-from src.quality_governance.lifecycle import DataLifecycleService, load_retention_policy
-from src.quality_governance.read_boundary import trusted_access
-from src.quality_governance.secure_access import AccessDenied, Identity
+from src.data_governance.audit import safe_ref
+from src.data_governance.lifecycle import DataLifecycleService, load_retention_policy
+from src.data_governance.read_boundary import trusted_access
+from src.data_governance.secure_access import AccessDenied, Identity
 
 from tests.conftest import run_pipeline
 from tests.test_member3_read_boundary import PLAN
@@ -55,7 +55,8 @@ def test_retention_policy_is_configurable_and_has_safe_defaults(tmp_path):
     policy = load_retention_policy(custom)
     assert policy["BRONZE_RAW"] == 30 and policy["QUARANTINE_METADATA"] == 180  # unspecified keys keep defaults
     repo_policy = load_retention_policy(Path(__file__).resolve().parents[1] / "schemas" / "governance_policy.json")
-    assert set(repo_policy) == {"QUARANTINE_METADATA", "AUDIT_AND_REVIEW_LOGS", "RECOVERY_CORRECTIONS", "BRONZE_RAW"}
+    assert set(repo_policy) == {"QUARANTINE_METADATA", "AUDIT_AND_REVIEW_LOGS", "RECOVERY_CORRECTIONS", "BRONZE_RAW",
+                                "FEATURE_STORE_SNAPSHOTS"}
 
 
 def test_retention_dry_run_reports_but_changes_nothing_then_apply_expires(lifecycle):

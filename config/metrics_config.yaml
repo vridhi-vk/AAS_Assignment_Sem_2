@@ -1,4 +1,4 @@
-metrics_version: "1.0.0"
+﻿metrics_version: "1.0.0"
 
 business:
   plan_relevance_min: 0.90
@@ -35,3 +35,12 @@ fairness:
   training_during_leave_max_hours: 0
   prerequisite_compliance_min: 1.0
   evaluation_threshold_consistency_min: 1.0
+# Drift monitoring and continual-learning triggers (Task 6). A trigger opens a human review; it never changes rules by itself.
+drift:
+  new_unverified_skills_max: 8
+  schedule_slippage_rate_max: 0.30
+  recurrent_slippage_events_per_employee_max: 2
+  plan_relevance_floor: 0.90
+  definition_version_change_requires_approval: true
+
+

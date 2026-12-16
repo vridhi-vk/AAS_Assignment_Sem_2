@@ -21,6 +21,10 @@ CREATE TABLE IF NOT EXISTS active_learning_plans (
     human_approver_id    TEXT, -- Human-in-the-loop gate (never auto-approve promotions/probation)
     approved_at          TEXT,
     dataset_version      TEXT NOT NULL,
+    feature_id           TEXT, -- lineage (NFR07): the Member 4 feature snapshot the plan was generated from
+    feature_version      TEXT,
+    rule_version         TEXT, -- plan-generation rules / prompt version
+    lineage_id           TEXT,
     created_at           TEXT NOT NULL,
     updated_at           TEXT NOT NULL
 );
@@ -76,6 +80,19 @@ CREATE TABLE IF NOT EXISTS plan_timeline_diffs (
     recalculated_at      TEXT NOT NULL,
     FOREIGN KEY (plan_id) REFERENCES active_learning_plans(plan_id),
     FOREIGN KEY (event_id) REFERENCES schedule_change_events(event_id)
+);
+
+-- Immutable history: one row per plan version (created, revised, recalculated after a schedule event, restored).
+-- Rollback (NFR11) restores a previous version as a NEW version; nothing is overwritten.
+CREATE TABLE IF NOT EXISTS plan_version_snapshots (
+    plan_id              TEXT NOT NULL,
+    plan_version         INTEGER NOT NULL,
+    reason               TEXT NOT NULL,  -- CREATED | REVISED | SCHEDULE_RECALCULATED | RESTORED_FROM_V<n>
+    event_id             TEXT,
+    actor_id             TEXT,
+    snapshot_json        TEXT NOT NULL,  -- plan row + module items + evaluation criteria as saved
+    saved_at             TEXT NOT NULL,
+    PRIMARY KEY (plan_id, plan_version)
 );
 
 CREATE INDEX IF NOT EXISTS idx_oltp_plan_emp ON active_learning_plans(employee_id, status);

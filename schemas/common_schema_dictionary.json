@@ -136,13 +136,14 @@
         "delivery_outcome": "STRING",
         "completed_date": "DATE_ISO8601",
         "source_id": "STRING",
+        "event_timestamp": "TIMESTAMP_ISO8601",
         "dataset_version": "STRING"
       }
     },
     "tech_stack_assignments": {
       "primary_key": ["stack_assignment_id"],
       "foreign_keys": ["employee_id -> employees.employee_id"],
-      "mandatory_fields": ["stack_assignment_id", "employee_id", "current_stack_json", "target_stack_json", "target_delivery_date"],
+      "mandatory_fields": ["stack_assignment_id", "employee_id", "current_stack_json", "target_stack_json", "target_delivery_date", "event_timestamp"],
       "fields": {
         "stack_assignment_id": "STRING",
         "employee_id": "STRING",
@@ -152,6 +153,7 @@
         "ramp_up_urgency": "STRING",
         "target_delivery_date": "DATE_ISO8601",
         "source_id": "STRING",
+        "event_timestamp": "TIMESTAMP_ISO8601",
         "dataset_version": "STRING"
       }
     },
@@ -267,6 +269,7 @@
         "inferred_skills_json": "JSON_ARRAY_STRING",
         "reconciliation_status": "STRING",
         "review_required": "INTEGER",
+        "source_event_timestamp": "TIMESTAMP_ISO8601",
         "reconciled_at": "TIMESTAMP_ISO8601",
         "dataset_version": "STRING"
       }

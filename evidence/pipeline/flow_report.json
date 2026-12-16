@@ -1,0 +1,265 @@
+{
+  "flow_run_id": "FLOW-30aa53c0",
+  "dataset_version": "v2.0.0",
+  "as_of_timestamp": "2026-12-07T09:00:00Z",
+  "started_at": "2026-12-13T16:48:12Z",
+  "finished_at": "2026-12-13T16:48:14Z",
+  "duration_s": 2.077,
+  "success": true,
+  "failed_stage": null,
+  "stages": [
+    {
+      "stage": "preflight",
+      "owner": "Member 1",
+      "description": "Config sections, schema files and raw sources present",
+      "status": "SUCCESS",
+      "duration_s": 0.006,
+      "output": {
+        "config_sections_ok": [
+          "non_functional",
+          "fairness"
+        ],
+        "schema_files_ok": [
+          "source_contracts.json",
+          "governance_policy.json",
+          "silver_schema.sql"
+        ],
+        "raw_sources_found": 27,
+        "synthetic_dataset_generated": false
+      }
+    },
+    {
+      "stage": "ingestion_quality_gate",
+      "owner": "Member 2 + Member 3",
+      "description": "Ingest DS01-DS27, quality gate (PASS/WARN/QUARANTINE), PII masking, Bronze/Silver/OLAP/Vector/OLTP",
+      "status": "SUCCESS",
+      "duration_s": 0.702,
+      "output": {
+        "ingestion_run_id": "RUN-88cbfc08",
+        "sources_ingested": 27,
+        "bronze_records": 79,
+        "quarantined_records": 5,
+        "dlq_events": 0,
+        "human_review_items": 3,
+        "silver_loaded": {
+          "employees": 5,
+          "job_descriptions": 5,
+          "competency_matrix": 6,
+          "feedback_records": 2,
+          "appraisals": 1,
+          "project_delivery_history": 2,
+          "tech_stack_assignments": 1,
+          "learning_modules": 9,
+          "evaluation_rubric_templates": 9,
+          "sme_reviewer_directory": 3,
+          "historical_assessment_results": 2,
+          "schedule_signals": 10,
+          "unstructured_documents": 10,
+          "unsaid_and_poc_reconciliations": 8
+        },
+        "olap_loaded": {
+          "fact_competency_snapshots": 5,
+          "fact_schedule_capacity_weekly": 10,
+          "fact_learning_outcomes": 2,
+          "fact_ingestion_quality": 27
+        },
+        "vector_indexed_chunks": 23,
+        "oltp_tables_ready": [
+          "active_learning_plans",
+          "module_evaluation_criteria",
+          "plan_module_items",
+          "plan_timeline_diffs",
+          "plan_version_snapshots",
+          "schedule_change_events"
+        ],
+        "source_completeness_status": "READY"
+      }
+    },
+    {
+      "stage": "governance_checkpoint",
+      "owner": "Member 3",
+      "description": "Read boundary sealed, RBAC probes denied, source completeness, per-employee readiness",
+      "status": "SUCCESS",
+      "duration_s": 0.054,
+      "output": {
+        "passed": true,
+        "read_boundary_sealed": {
+          "silver": true,
+          "olap": true,
+          "vector": true,
+          "oltp": true
+        },
+        "catalogue_quarantined_records": {},
+        "rbac_probes": [
+          {
+            "probe": "direct_silver_read_blocked",
+            "denied": true
+          },
+          {
+            "probe": "direct_olap_read_blocked",
+            "denied": true
+          },
+          {
+            "probe": "direct_vector_read_blocked",
+            "denied": true
+          },
+          {
+            "probe": "direct_oltp_read_blocked",
+            "denied": true
+          },
+          {
+            "probe": "employee_cannot_read_peer_profile",
+            "denied": true
+          },
+          {
+            "probe": "ld_partner_cannot_read_interview_notes",
+            "denied": true
+          },
+          {
+            "probe": "missing_identity_denied",
+            "denied": true
+          },
+          {
+            "probe": "ld_partner_search_withholds_promotion_notes_EMP101",
+            "denied": true
+          },
+          {
+            "probe": "employee_reconciliations_withhold_promotion_notes_EMP101",
+            "denied": true
+          },
+          {
+            "probe": "ld_partner_search_withholds_promotion_notes_EMP102",
+            "denied": true
+          },
+          {
+            "probe": "employee_reconciliations_withhold_promotion_notes_EMP102",
+            "denied": true
+          },
+          {
+            "probe": "ld_partner_search_withholds_promotion_notes_EMP103",
+            "denied": true
+          },
+          {
+            "probe": "employee_reconciliations_withhold_promotion_notes_EMP103",
+            "denied": true
+          }
+        ],
+        "source_completeness": {
+          "overall_status": "READY",
+          "downstream_ready": true,
+          "blocking_sources": [],
+          "degraded_sources": []
+        },
+        "quarantined_employee_ids": [
+          "EMP104"
+        ],
+        "pending_human_review_employee_ids": [
+          "EMP104"
+        ],
+        "ready_employee_ids": [
+          "EMP101",
+          "EMP102",
+          "EMP103"
+        ],
+        "not_ready": {
+          "EMP104": [
+            "EMPLOYEE_PROFILE_QUARANTINED",
+            "SCHEDULE_NO_RECORD_FOR_EMPLOYEE"
+          ]
+        },
+        "not_ready_reason_counts": {
+          "EMPLOYEE_PROFILE_QUARANTINED": 1,
+          "SCHEDULE_NO_RECORD_FOR_EMPLOYEE": 1
+        },
+        "gate_counts": {
+          "quarantined_records": 5,
+          "human_review_items": 3,
+          "dlq_events": 0
+        }
+      }
+    },
+    {
+      "stage": "feature_store",
+      "owner": "Member 4",
+      "description": "Governed reads -> shared transformer -> offline+online store; skew / leakage / fairness audits",
+      "status": "SUCCESS",
+      "duration_s": 1.084,
+      "output": {
+        "feature_version": "1.0.0",
+        "transformation_hash": "0beb5a649cf28a28",
+        "as_of_timestamp": "2026-12-07T09:00:00Z",
+        "materialized_employee_ids": [
+          "EMP101",
+          "EMP102",
+          "EMP103"
+        ],
+        "blocked_employees": {
+          "EMP104": "Employee data not ready: EMPLOYEE_PROFILE_QUARANTINED, SCHEDULE_NO_RECORD_FOR_EMPLOYEE"
+        },
+        "audits": {
+          "offline_online_parity": true,
+          "temporal_leakage_prevention": true,
+          "counterfactual_fairness": true
+        },
+        "features": {
+          "EMP101": {
+            "scenario_type": "onboarding",
+            "skill_match_rate": 0.4,
+            "missing_skill_count": 3,
+            "weekly_available_learning_hours": 6.0,
+            "ramp_up_urgency": "normal",
+            "prerequisite_order": [
+              "MOD-GIT-101",
+              "MOD-DOCKER-102",
+              "MOD-ML-103"
+            ]
+          },
+          "EMP102": {
+            "scenario_type": "promotion",
+            "skill_match_rate": 0.5,
+            "missing_skill_count": 3,
+            "weekly_available_learning_hours": 8.0,
+            "ramp_up_urgency": "normal",
+            "prerequisite_order": [
+              "MOD-CLOUD-201",
+              "MOD-SYSDES-202",
+              "MOD-LEAD-203"
+            ]
+          },
+          "EMP103": {
+            "scenario_type": "poc_shift",
+            "skill_match_rate": 0.0,
+            "missing_skill_count": 3,
+            "weekly_available_learning_hours": 6.0,
+            "ramp_up_urgency": "critical",
+            "prerequisite_order": [
+              "MOD-PY-301",
+              "MOD-LANG-302",
+              "MOD-GCP-303"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "stage": "schedule_event_refresh",
+      "owner": "Member 4",
+      "description": "DS23 schedule-change events read from the data: capacity refreshed, competency unchanged",
+      "status": "SUCCESS",
+      "duration_s": 0.229,
+      "output": {
+        "events_processed": 1,
+        "skipped_events": [],
+        "employee_id": "EMP101",
+        "event_id": "EVT-SCH-EMP101",
+        "refresh_as_of_timestamp": "2026-12-14T09:00:00Z",
+        "weekly_hours_before": 6.0,
+        "weekly_hours_after": 1.5,
+        "weekly_hours_without_event": 2.0,
+        "event_isolated_effect_weeks": 0.17,
+        "event_changed_capacity": true,
+        "competency_scores_invariant": true
+      }
+    }
+  ]
+}

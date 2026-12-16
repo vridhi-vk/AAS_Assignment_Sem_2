@@ -1,7 +1,7 @@
 
 import json
 
-from src.utils.retry_handler import DeadLetterQueue
+from src.data_ingestion.utils.retry_handler import DeadLetterQueue
 
 
 def test_dlq_does_not_persist_raw_payload_or_pii(tmp_path):

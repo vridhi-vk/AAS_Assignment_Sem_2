@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from src.ingestion.generate_synthetic_data import write_synthetic_dataset
-from src.ingestion.pipeline import Member2IngestionPipeline
-from src.quality_governance import Member3QualityGate
-from src.storage.validation_contract import BronzeRecord
+from src.data_ingestion.ingestion.generate_synthetic_data import write_synthetic_dataset
+from src.data_ingestion.ingestion.pipeline import Member2IngestionPipeline
+from src.data_governance import Member3QualityGate
+from src.data_ingestion.storage.validation_contract import BronzeRecord
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 AS_OF = datetime(2026, 12, 7, tzinfo=timezone.utc)

@@ -1,10 +1,10 @@
 {
-  "plan_id": "PLAN-10d906d4-66ed-5850-9a63-888d1ad96f42",
+  "plan_id": "PLAN-bf22aca1-5584-58ec-9151-77cd40b0bb7e",
   "plan_version": 1,
   "employee_id": "EMP103",
   "scenario_type": "poc_shift",
-  "feature_id": "FEAT-INTERIM-EMP103-None",
-  "lineage_id": "LIN-10d906d4-66ed-5850-9a63-888d1ad96f42",
+  "feature_id": "FEAT-EMP103-463744DA67",
+  "lineage_id": "LIN-bf22aca1-5584-58ec-9151-77cd40b0bb7e",
   "approval_status": "active",
   "schedule_version": 1,
   "modules": [
@@ -18,7 +18,7 @@
       "duration_hours": 5.0,
       "prerequisite_module_ids": [],
       "source_record_ids": [
-        "DS01:EMP103"
+        "DS12:STK-EMP103-GENAI"
       ],
       "rubric": {
         "rubric_id": "RUB-PY-301",
@@ -40,9 +40,9 @@
         "pass_threshold": 80.0,
         "reviewer_id": null
       },
-      "planned_start": "2026-12-07",
-      "planned_end": "2026-12-11",
-      "evaluation_date": "2026-12-11",
+      "planned_start": "2026-12-08",
+      "planned_end": "2026-12-14",
+      "evaluation_date": "2026-12-14",
       "completion_status": "pending",
       "hours_completed": 0.0,
       "selection_reason": "gap:SK-PYTHON;prerequisite_of:MOD-LANG-302"
@@ -59,7 +59,7 @@
         "MOD-PY-301"
       ],
       "source_record_ids": [
-        "DS01:EMP103"
+        "DS12:STK-EMP103-GENAI"
       ],
       "rubric": {
         "rubric_id": "RUB-LANG-302",
@@ -81,9 +81,9 @@
         "pass_threshold": 82.0,
         "reviewer_id": null
       },
-      "planned_start": "2026-12-11",
-      "planned_end": "2026-12-18",
-      "evaluation_date": "2026-12-18",
+      "planned_start": "2026-12-14",
+      "planned_end": "2026-12-21",
+      "evaluation_date": "2026-12-21",
       "completion_status": "pending",
       "hours_completed": 0.0,
       "selection_reason": "gap:SK-LANGCHAIN;prerequisite_of:MOD-GCP-303"
@@ -100,7 +100,7 @@
         "MOD-LANG-302"
       ],
       "source_record_ids": [
-        "DS01:EMP103"
+        "DS12:STK-EMP103-GENAI"
       ],
       "rubric": {
         "rubric_id": "RUB-GCP-303",
@@ -122,18 +122,19 @@
         "pass_threshold": 85.0,
         "reviewer_id": "SME-03"
       },
-      "planned_start": "2026-12-18",
-      "planned_end": "2026-12-24",
-      "evaluation_date": "2026-12-24",
+      "planned_start": "2026-12-21",
+      "planned_end": "2026-12-25",
+      "evaluation_date": "2026-12-25",
       "completion_status": "pending",
       "hours_completed": 0.0,
       "selection_reason": "gap:SK-GCP"
     }
   ],
-  "schedule_start": "2026-12-07",
+  "schedule_start": "2026-12-08",
   "target_deadline": "2027-01-04",
   "feasible": true,
   "warnings": [
+    "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-PROMPT-GUARDRAILS",
     "NO_AUTHORISED_REVIEWER:MOD-PY-301",
     "NO_AUTHORISED_REVIEWER:MOD-LANG-302"
   ],

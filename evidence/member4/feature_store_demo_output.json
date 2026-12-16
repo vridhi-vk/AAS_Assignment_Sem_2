@@ -1,0 +1,576 @@
+{
+  "run_id": "RUN-3a15b24f",
+  "dataset_version": "v2.0.0",
+  "feature_version": "1.0.0",
+  "transformation_hash": "0beb5a649cf28a28",
+  "as_of_timestamp": "2026-12-07T09:00:00Z",
+  "materialized_features": {
+    "EMP101": {
+      "feature_id": "FEAT-EMP101-32037B0D42",
+      "employee_id": "EMP101",
+      "scenario_type": "onboarding",
+      "dataset_version": "v2.0.0",
+      "feature_version": "1.0.0",
+      "transformation_hash": "0beb5a649cf28a28",
+      "as_of_timestamp": "2026-12-07T09:00:00Z",
+      "computed_at": "2026-12-13T16:48:16Z",
+      "execution_mode": "offline_batch",
+      "source_record_ids": [
+        "BRZ-v2.0.0-RUN-3a15b24f-DS01-REC-DS01-EMP101",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS02-RES-EMP101",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS05-FB-INT-EMP101",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS06-UNSAID-EMP101",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS19-SHF-EMP101",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS20-CAL-EMP101",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS21-SPR-EMP101",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS23-EVT-SCH-EMP101",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS24-TRN-EMP101",
+        "DS01:EMP101",
+        "DS02:RES-EMP101",
+        "DS03:JD-AI-ENG@v2.0",
+        "DS04:MAT-AI-DCK",
+        "DS04:MAT-AI-GIT",
+        "DS04:MAT-AI-ML",
+        "DS05:FB-INT-EMP101",
+        "DS06:REC-v2.0.0-0001",
+        "DS06:UNSAID-EMP101",
+        "DS13:MOD-DOCKER-102",
+        "DS13:MOD-GIT-101",
+        "DS13:MOD-ML-103",
+        "DS19:SHF-EMP101",
+        "DS20:CAL-EMP101",
+        "DS21:SPR-EMP101",
+        "DS23:EVT-SCH-EMP101",
+        "DS24:REC-v2.0.0-0004",
+        "DS24:TRN-EMP101"
+      ],
+      "skill_match_rate": 0.4,
+      "missing_skill_count": 3,
+      "skill_gaps": [
+        {
+          "skill_id": "SK-ML",
+          "skill_name": "ML",
+          "current_level": 0,
+          "required_level": 3,
+          "gap": 3,
+          "weight": 0.4,
+          "priority": "critical",
+          "source_record_ids": [
+            "DS03:JD-AI-ENG@v2.0",
+            "DS04:MAT-AI-ML"
+          ]
+        },
+        {
+          "skill_id": "SK-GIT",
+          "skill_name": "Git",
+          "current_level": 0,
+          "required_level": 3,
+          "gap": 3,
+          "weight": 0.25,
+          "priority": "high",
+          "source_record_ids": [
+            "DS03:JD-AI-ENG@v2.0",
+            "DS04:MAT-AI-GIT"
+          ]
+        },
+        {
+          "skill_id": "SK-DOCKER",
+          "skill_name": "Docker",
+          "current_level": 0,
+          "required_level": 3,
+          "gap": 3,
+          "weight": 0.35,
+          "priority": "critical",
+          "source_record_ids": [
+            "DS03:JD-AI-ENG@v2.0",
+            "DS04:MAT-AI-DCK"
+          ]
+        }
+      ],
+      "unknown_skill_ids": [
+        "SK-AGILE-TRIAGE",
+        "SK-DVC-MODEL-REGISTRY",
+        "SK-MODEL-DRIFT-MONITORING",
+        "SK-STAKEHOLDER-COMMUNICATION",
+        "SK-TECHNICAL-DOCUMENTATION"
+      ],
+      "weighted_competency_gap_score": 100.0,
+      "resume_jd_semantic_similarity": 0.2975,
+      "feedback_strength_score": 84.0,
+      "feedback_improvement_severity": 0.398,
+      "week1_unsaid_responsibility_delta_count": 5,
+      "week1_unsaid_delta_ratio": 0.5,
+      "unsaid_inferred_skills": [
+        "ML",
+        "DVC Model Registry",
+        "Model Drift Monitoring",
+        "Git",
+        "Docker",
+        "Stakeholder Communication",
+        "Agile Triage",
+        "Technical Documentation"
+      ],
+      "promotion_readiness_gap_score": null,
+      "project_delivery_success_rate": null,
+      "workstack_poc_delta_count": 0,
+      "workstack_poc_delta_ratio": 0.0,
+      "workstack_target_skills": [],
+      "days_to_poc_deadline": null,
+      "ramp_up_urgency": "normal",
+      "historical_pre_assessment_avg": null,
+      "baseline_weekly_learning_hours": 6.0,
+      "weekly_available_learning_hours": 6.0,
+      "min_upcoming_weekly_hours": 1.5,
+      "high_load_windows": [
+        {
+          "event_id": "SPR-EMP101",
+          "source_id": "DS21",
+          "event_type": "RELEASE_CRUNCH",
+          "start_date": "2026-12-14",
+          "end_date": "2026-12-21",
+          "weekly_available_hours": 2.0,
+          "load_severity": "HIGH",
+          "duration_days": 8
+        },
+        {
+          "event_id": "EVT-SCH-EMP101",
+          "source_id": "DS23",
+          "event_type": "RELEASE_CRUNCH",
+          "start_date": "2026-12-14",
+          "end_date": "2026-12-27",
+          "weekly_available_hours": 1.5,
+          "load_severity": "HIGH",
+          "duration_days": 14
+        }
+      ],
+      "upcoming_high_load_window_count": 2,
+      "upcoming_high_load_days": 14,
+      "has_upcoming_approved_leave": false,
+      "shift_pattern": "DAY_GENERAL",
+      "prerequisite_order": [
+        "MOD-GIT-101",
+        "MOD-DOCKER-102",
+        "MOD-ML-103"
+      ],
+      "prerequisite_dag_depth": 3,
+      "total_required_learning_hours": 16.0,
+      "estimated_weeks_at_baseline_capacity": 2.67,
+      "estimated_weeks_at_effective_capacity": 4.17,
+      "schedule_feasibility_flag": "TIGHT",
+      "readiness_status": "READY",
+      "readiness_flags": [],
+      "leakage_guard_verified": true,
+      "fairness_isolation_verified": true,
+      "uncovered_gap_skills": [
+        "Agile Triage",
+        "DVC Model Registry",
+        "Model Drift Monitoring",
+        "Stakeholder Communication",
+        "Technical Documentation"
+      ],
+      "cross_track_module_ids": []
+    },
+    "EMP102": {
+      "feature_id": "FEAT-EMP102-1E07CC3B51",
+      "employee_id": "EMP102",
+      "scenario_type": "promotion",
+      "dataset_version": "v2.0.0",
+      "feature_version": "1.0.0",
+      "transformation_hash": "0beb5a649cf28a28",
+      "as_of_timestamp": "2026-12-07T09:00:00Z",
+      "computed_at": "2026-12-13T16:48:16Z",
+      "execution_mode": "offline_batch",
+      "source_record_ids": [
+        "BRZ-v2.0.0-RUN-3a15b24f-DS01-REC-DS01-EMP102",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS02-RES-EMP102",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS07-APR-EMP102-2026H1",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS08-FB-360-EMP102",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS09-DEL-001",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS10-MNT-EMP102",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS18-LV-EMP102",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS20-CAL-EMP102",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS26-MTG-EMP102",
+        "DS01:EMP102",
+        "DS02:RES-EMP102",
+        "DS03:JD-SR-ENG@v2.0",
+        "DS04:MAT-SR-CLD",
+        "DS04:MAT-SR-LDR",
+        "DS04:MAT-SR-SYS",
+        "DS07:APR-EMP102-2026H1",
+        "DS08:FB-360-EMP102",
+        "DS09:DEL-EMP102-1",
+        "DS10:MNT-EMP102",
+        "DS10:REC-v2.0.0-0002",
+        "DS13:MOD-CLOUD-201",
+        "DS13:MOD-LEAD-203",
+        "DS13:MOD-SYSDES-202",
+        "DS18:LV-EMP102",
+        "DS20:CAL-EMP102",
+        "DS26:MTG-EMP102",
+        "DS26:REC-v2.0.0-0006"
+      ],
+      "skill_match_rate": 0.5,
+      "missing_skill_count": 3,
+      "skill_gaps": [
+        {
+          "skill_id": "SK-SYSTEM-DESIGN",
+          "skill_name": "System Design",
+          "current_level": 0,
+          "required_level": 4,
+          "gap": 4,
+          "weight": 0.4,
+          "priority": "critical",
+          "source_record_ids": [
+            "DS03:JD-SR-ENG@v2.0",
+            "DS04:MAT-SR-SYS"
+          ]
+        },
+        {
+          "skill_id": "SK-LEADERSHIP",
+          "skill_name": "Leadership",
+          "current_level": 0,
+          "required_level": 4,
+          "gap": 4,
+          "weight": 0.3,
+          "priority": "high",
+          "source_record_ids": [
+            "DS03:JD-SR-ENG@v2.0",
+            "DS04:MAT-SR-LDR"
+          ]
+        },
+        {
+          "skill_id": "SK-CLOUD",
+          "skill_name": "Cloud",
+          "current_level": 0,
+          "required_level": 4,
+          "gap": 4,
+          "weight": 0.3,
+          "priority": "high",
+          "source_record_ids": [
+            "DS03:JD-SR-ENG@v2.0",
+            "DS04:MAT-SR-CLD"
+          ]
+        }
+      ],
+      "unknown_skill_ids": [],
+      "weighted_competency_gap_score": 100.0,
+      "resume_jd_semantic_similarity": 0.3826,
+      "feedback_strength_score": 90.0,
+      "feedback_improvement_severity": 0.555,
+      "week1_unsaid_responsibility_delta_count": 0,
+      "week1_unsaid_delta_ratio": 0.0,
+      "unsaid_inferred_skills": [],
+      "promotion_readiness_gap_score": 74.47,
+      "project_delivery_success_rate": 1.0,
+      "workstack_poc_delta_count": 0,
+      "workstack_poc_delta_ratio": 0.0,
+      "workstack_target_skills": [],
+      "days_to_poc_deadline": null,
+      "ramp_up_urgency": "normal",
+      "historical_pre_assessment_avg": null,
+      "baseline_weekly_learning_hours": 8.0,
+      "weekly_available_learning_hours": 8.0,
+      "min_upcoming_weekly_hours": 0.0,
+      "high_load_windows": [
+        {
+          "event_id": "LV-EMP102",
+          "source_id": "DS18",
+          "event_type": "APPROVED_LEAVE",
+          "start_date": "2026-12-21",
+          "end_date": "2026-12-25",
+          "weekly_available_hours": 0.0,
+          "load_severity": "CRITICAL",
+          "duration_days": 5
+        }
+      ],
+      "upcoming_high_load_window_count": 1,
+      "upcoming_high_load_days": 5,
+      "has_upcoming_approved_leave": true,
+      "shift_pattern": "DAY_GENERAL",
+      "prerequisite_order": [
+        "MOD-CLOUD-201",
+        "MOD-SYSDES-202",
+        "MOD-LEAD-203"
+      ],
+      "prerequisite_dag_depth": 3,
+      "total_required_learning_hours": 24.0,
+      "estimated_weeks_at_baseline_capacity": 3.0,
+      "estimated_weeks_at_effective_capacity": 4.0,
+      "schedule_feasibility_flag": "TIGHT",
+      "readiness_status": "READY",
+      "readiness_flags": [],
+      "leakage_guard_verified": true,
+      "fairness_isolation_verified": true,
+      "uncovered_gap_skills": [],
+      "cross_track_module_ids": []
+    },
+    "EMP103": {
+      "feature_id": "FEAT-EMP103-463744DA67",
+      "employee_id": "EMP103",
+      "scenario_type": "poc_shift",
+      "dataset_version": "v2.0.0",
+      "feature_version": "1.0.0",
+      "transformation_hash": "0beb5a649cf28a28",
+      "as_of_timestamp": "2026-12-07T09:00:00Z",
+      "computed_at": "2026-12-13T16:48:16Z",
+      "execution_mode": "offline_batch",
+      "source_record_ids": [
+        "BRZ-v2.0.0-RUN-3a15b24f-DS01-REC-DS01-EMP103",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS02-RES-EMP103",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS09-DEL-002",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS11-POC-GENAI-01",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS12-STK-EMP103",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS20-CAL-EMP103",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS22-POC-MS-EMP103",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS25-KT-EMP103",
+        "BRZ-v2.0.0-RUN-3a15b24f-DS27-GUIDE-GCP-LANGCHAIN",
+        "DS01:EMP103",
+        "DS02:RES-EMP103",
+        "DS09:DEL-EMP103-1",
+        "DS11:POC-GENAI-01",
+        "DS11:REC-v2.0.0-0003",
+        "DS12:REC-v2.0.0-0008",
+        "DS12:STK-EMP103-GENAI",
+        "DS13:MOD-GCP-303",
+        "DS13:MOD-LANG-302",
+        "DS13:MOD-PY-301",
+        "DS20:CAL-EMP103",
+        "DS22:POC-MS-EMP103",
+        "DS25:KT-EMP103",
+        "DS25:REC-v2.0.0-0005",
+        "DS27:GUIDE-GCP-LANGCHAIN",
+        "DS27:REC-v2.0.0-0007"
+      ],
+      "skill_match_rate": 0.0,
+      "missing_skill_count": 3,
+      "skill_gaps": [
+        {
+          "skill_id": "SK-PYTHON",
+          "skill_name": "Python",
+          "current_level": 0,
+          "required_level": 3,
+          "gap": 3,
+          "weight": 0.3333,
+          "priority": "critical",
+          "source_record_ids": [
+            "DS12:STK-EMP103-GENAI"
+          ]
+        },
+        {
+          "skill_id": "SK-LANGCHAIN",
+          "skill_name": "LangChain",
+          "current_level": 0,
+          "required_level": 3,
+          "gap": 3,
+          "weight": 0.3333,
+          "priority": "critical",
+          "source_record_ids": [
+            "DS12:STK-EMP103-GENAI"
+          ]
+        },
+        {
+          "skill_id": "SK-GCP",
+          "skill_name": "GCP",
+          "current_level": 0,
+          "required_level": 3,
+          "gap": 3,
+          "weight": 0.3333,
+          "priority": "critical",
+          "source_record_ids": [
+            "DS12:STK-EMP103-GENAI"
+          ]
+        }
+      ],
+      "unknown_skill_ids": [
+        "SK-PROMPT-GUARDRAILS"
+      ],
+      "weighted_competency_gap_score": 100.0,
+      "resume_jd_semantic_similarity": 0.3097,
+      "feedback_strength_score": null,
+      "feedback_improvement_severity": 0.0,
+      "week1_unsaid_responsibility_delta_count": 0,
+      "week1_unsaid_delta_ratio": 0.0,
+      "unsaid_inferred_skills": [],
+      "promotion_readiness_gap_score": null,
+      "project_delivery_success_rate": 1.0,
+      "workstack_poc_delta_count": 4,
+      "workstack_poc_delta_ratio": 1.0,
+      "workstack_target_skills": [
+        "Python",
+        "LangChain",
+        "GCP",
+        "Prompt Guardrails"
+      ],
+      "days_to_poc_deadline": 28,
+      "ramp_up_urgency": "critical",
+      "historical_pre_assessment_avg": null,
+      "baseline_weekly_learning_hours": 6.0,
+      "weekly_available_learning_hours": 6.0,
+      "min_upcoming_weekly_hours": 1.5,
+      "high_load_windows": [
+        {
+          "event_id": "POC-MS-EMP103",
+          "source_id": "DS22",
+          "event_type": "POC_DEMO",
+          "start_date": "2026-12-28",
+          "end_date": "2027-01-04",
+          "weekly_available_hours": 1.5,
+          "load_severity": "CRITICAL",
+          "duration_days": 8
+        }
+      ],
+      "upcoming_high_load_window_count": 1,
+      "upcoming_high_load_days": 8,
+      "has_upcoming_approved_leave": false,
+      "shift_pattern": "DAY_GENERAL",
+      "prerequisite_order": [
+        "MOD-PY-301",
+        "MOD-LANG-302",
+        "MOD-GCP-303"
+      ],
+      "prerequisite_dag_depth": 3,
+      "total_required_learning_hours": 16.0,
+      "estimated_weeks_at_baseline_capacity": 2.67,
+      "estimated_weeks_at_effective_capacity": 2.67,
+      "schedule_feasibility_flag": "FEASIBLE",
+      "readiness_status": "READY",
+      "readiness_flags": [],
+      "leakage_guard_verified": true,
+      "fairness_isolation_verified": true,
+      "uncovered_gap_skills": [
+        "Prompt Guardrails"
+      ],
+      "cross_track_module_ids": []
+    }
+  },
+  "blocked_employees": {
+    "EMP104": "Employee data not ready: EMPLOYEE_PROFILE_QUARANTINED, SCHEDULE_NO_RECORD_FOR_EMPLOYEE"
+  },
+  "audits": {
+    "offline_online_parity": {
+      "passed": true,
+      "employees_checked": 3,
+      "transformation_hash": "0beb5a649cf28a28",
+      "transformation_hash_parity_fresh_instance": true,
+      "mismatches": []
+    },
+    "temporal_leakage_prevention": {
+      "passed": true,
+      "future_profile_rejected": true,
+      "point_in_time_ok": true,
+      "historical_employee_id": "EMP201",
+      "pre_avg_before_assessment": null,
+      "pre_avg_after_assessment": 56.0,
+      "expected_pre_avg_after_from_raw_rows": 56.0,
+      "outcome_perturbation_invariant": true,
+      "strict_future_rejection_triggered": true
+    },
+    "counterfactual_fairness": {
+      "passed": true,
+      "thresholds": {
+        "shift_score_difference_max_pp": 0.0,
+        "leave_score_difference_max_pp": 0.0,
+        "training_during_leave_max_hours": 0.0
+      },
+      "max_shift_score_diff_pp": 0.0,
+      "max_leave_score_diff_pp": 0.0,
+      "details": [
+        {
+          "employee_id": "EMP101",
+          "shift_competency_parity": true,
+          "shift_score_diff_pp": 0.0,
+          "leave_competency_parity": true,
+          "leave_score_diff_pp": 0.0,
+          "leave_effective_hours": 0.0,
+          "leave_blocks_training_hours": true,
+          "capacity_responded_to_leave": true,
+          "passed": true
+        },
+        {
+          "employee_id": "EMP102",
+          "shift_competency_parity": true,
+          "shift_score_diff_pp": 0.0,
+          "leave_competency_parity": true,
+          "leave_score_diff_pp": 0.0,
+          "leave_effective_hours": 0.0,
+          "leave_blocks_training_hours": true,
+          "capacity_responded_to_leave": true,
+          "passed": true
+        },
+        {
+          "employee_id": "EMP103",
+          "shift_competency_parity": true,
+          "shift_score_diff_pp": 0.0,
+          "leave_competency_parity": true,
+          "leave_score_diff_pp": 0.0,
+          "leave_effective_hours": 0.0,
+          "leave_blocks_training_hours": true,
+          "capacity_responded_to_leave": true,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "event_driven_schedule_refresh_demo": {
+    "employee_id": "EMP101",
+    "event_id": "EVT-SCH-EMP101",
+    "event_type": "RELEASE_CRUNCH",
+    "event_window": [
+      "2026-12-14",
+      "2026-12-27"
+    ],
+    "event_received_at": "2026-12-04T09:00:00Z",
+    "as_of_timestamp": "2026-12-14T09:00:00Z",
+    "old_as_of_timestamp": "2026-12-07T09:00:00Z",
+    "old_weekly_available_learning_hours": 6.0,
+    "old_estimated_weeks_effective": 4.17,
+    "old_feasibility": "TIGHT",
+    "new_weekly_available_learning_hours": 1.5,
+    "new_min_upcoming_weekly_hours": 1.5,
+    "new_estimated_weeks_effective": 4.17,
+    "new_feasibility": "TIGHT",
+    "weekly_hours_without_event_at_same_as_of": 2.0,
+    "min_upcoming_hours_without_event_at_same_as_of": 2.0,
+    "weeks_without_event_at_same_as_of": 4.0,
+    "event_isolated_effect_weeks": 0.17,
+    "event_changed_capacity": true,
+    "competency_scores_invariant": true,
+    "new_feature_id": "FEAT-EMP101-6FEE1E1AC0",
+    "events_processed": 1,
+    "events": [
+      {
+        "employee_id": "EMP101",
+        "event_id": "EVT-SCH-EMP101",
+        "event_type": "RELEASE_CRUNCH",
+        "event_window": [
+          "2026-12-14",
+          "2026-12-27"
+        ],
+        "event_received_at": "2026-12-04T09:00:00Z",
+        "as_of_timestamp": "2026-12-14T09:00:00Z",
+        "old_as_of_timestamp": "2026-12-07T09:00:00Z",
+        "old_weekly_available_learning_hours": 6.0,
+        "old_estimated_weeks_effective": 4.17,
+        "old_feasibility": "TIGHT",
+        "new_weekly_available_learning_hours": 1.5,
+        "new_min_upcoming_weekly_hours": 1.5,
+        "new_estimated_weeks_effective": 4.17,
+        "new_feasibility": "TIGHT",
+        "weekly_hours_without_event_at_same_as_of": 2.0,
+        "min_upcoming_hours_without_event_at_same_as_of": 2.0,
+        "weeks_without_event_at_same_as_of": 4.0,
+        "event_isolated_effect_weeks": 0.17,
+        "event_changed_capacity": true,
+        "competency_scores_invariant": true,
+        "new_feature_id": "FEAT-EMP101-6FEE1E1AC0"
+      }
+    ],
+    "skipped_events": []
+  },
+  "offline_training_rows": 4,
+  "online_served_employees": [
+    "EMP101",
+    "EMP102",
+    "EMP103"
+  ]
+}

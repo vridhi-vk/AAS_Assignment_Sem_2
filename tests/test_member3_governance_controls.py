@@ -1,5 +1,5 @@
-from src.quality_governance.access_control import AccessRequest, authorize
-from src.quality_governance.source_completeness import assess_source_completeness
+from src.data_governance.access_control import AccessRequest, authorize
+from src.data_governance.source_completeness import assess_source_completeness
 
 def test_employee_access_is_scoped_to_own_record():
     assert authorize(AccessRequest("EMPLOYEE", "own_profile", "E1", "E1"))

@@ -1,10 +1,10 @@
 {
-  "plan_id": "PLAN-df6cdb8b-75fb-5612-9f82-3280f330c5cf",
+  "plan_id": "PLAN-99ff3136-6f20-568d-8324-d9697d959d5c",
   "plan_version": 1,
   "employee_id": "EMP102",
   "scenario_type": "promotion",
-  "feature_id": "FEAT-INTERIM-EMP102-None",
-  "lineage_id": "LIN-df6cdb8b-75fb-5612-9f82-3280f330c5cf",
+  "feature_id": "FEAT-EMP102-1E07CC3B51",
+  "lineage_id": "LIN-99ff3136-6f20-568d-8324-d9697d959d5c",
   "approval_status": "active",
   "schedule_version": 1,
   "modules": [
@@ -18,9 +18,10 @@
       "duration_hours": 8.0,
       "prerequisite_module_ids": [],
       "source_record_ids": [
-        "MAT-SR-CLD",
-        "MAT-SR-LDR",
-        "MAT-SR-SYS"
+        "DS03:JD-SR-ENG@v2.0",
+        "DS04:MAT-SR-CLD",
+        "DS04:MAT-SR-LDR",
+        "DS04:MAT-SR-SYS"
       ],
       "rubric": {
         "rubric_id": "RUB-CLOUD-201",
@@ -42,9 +43,9 @@
         "pass_threshold": 85.0,
         "reviewer_id": "SME-02"
       },
-      "planned_start": "2026-12-07",
-      "planned_end": "2026-12-11",
-      "evaluation_date": "2026-12-11",
+      "planned_start": "2026-12-08",
+      "planned_end": "2026-12-14",
+      "evaluation_date": "2026-12-14",
       "completion_status": "pending",
       "hours_completed": 0.0,
       "selection_reason": "gap:SK-CLOUD;prerequisite_of:MOD-SYSDES-202"
@@ -61,8 +62,9 @@
         "MOD-CLOUD-201"
       ],
       "source_record_ids": [
-        "MAT-SR-LDR",
-        "MAT-SR-SYS"
+        "DS03:JD-SR-ENG@v2.0",
+        "DS04:MAT-SR-LDR",
+        "DS04:MAT-SR-SYS"
       ],
       "rubric": {
         "rubric_id": "RUB-SYSDES-202",
@@ -84,9 +86,9 @@
         "pass_threshold": 85.0,
         "reviewer_id": "SME-02"
       },
-      "planned_start": "2026-12-14",
-      "planned_end": "2026-12-29",
-      "evaluation_date": "2026-12-29",
+      "planned_start": "2026-12-15",
+      "planned_end": "2026-12-30",
+      "evaluation_date": "2026-12-30",
       "completion_status": "pending",
       "hours_completed": 0.0,
       "selection_reason": "gap:SK-SYSTEM-DESIGN;prerequisite_of:MOD-LEAD-203"
@@ -103,7 +105,8 @@
         "MOD-SYSDES-202"
       ],
       "source_record_ids": [
-        "MAT-SR-LDR"
+        "DS03:JD-SR-ENG@v2.0",
+        "DS04:MAT-SR-LDR"
       ],
       "rubric": {
         "rubric_id": "RUB-LEAD-203",
@@ -125,15 +128,15 @@
         "pass_threshold": 80.0,
         "reviewer_id": "MGR-502"
       },
-      "planned_start": "2026-12-29",
-      "planned_end": "2027-01-01",
-      "evaluation_date": "2027-01-01",
+      "planned_start": "2026-12-30",
+      "planned_end": "2027-01-04",
+      "evaluation_date": "2027-01-04",
       "completion_status": "pending",
       "hours_completed": 0.0,
       "selection_reason": "gap:SK-LEADERSHIP"
     }
   ],
-  "schedule_start": "2026-12-07",
+  "schedule_start": "2026-12-08",
   "target_deadline": null,
   "feasible": true,
   "warnings": [],

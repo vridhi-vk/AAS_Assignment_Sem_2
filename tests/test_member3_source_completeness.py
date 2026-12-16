@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from src.quality_governance.readiness import EmployeeNotReady, assert_employee_ready, evaluate_employee_readiness
-from src.quality_governance.source_completeness import (
+from src.data_governance.readiness import EmployeeNotReady, assert_employee_ready, evaluate_employee_readiness
+from src.data_governance.source_completeness import (
     SourceCompletenessError, assert_downstream_ready, assess_source_completeness, evaluate_source_completeness,
     load_source_expectations,
 )

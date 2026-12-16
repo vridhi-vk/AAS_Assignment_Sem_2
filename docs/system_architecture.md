@@ -121,7 +121,7 @@ Potential drift indicators trigger investigation and controlled review of featur
 
 ## 3.11 Presentation and Human Interaction
 
-A Streamlit-based prototype interface provides employee scenario selection, quality validation results, competency gap analysis, generated learning plans, evaluation criteria, schedule revisions and relevant execution information.
+A Streamlit-based prototype interface (planned, Member 1/5) will provide employee scenario selection, quality validation results, competency gap analysis, generated learning plans, evaluation criteria, schedule revisions and relevant execution information.
 
 Managers, L&D partners and SME assessors retain responsibility for reviewing AI-generated recommendations.
 
@@ -133,19 +133,19 @@ The system does not independently make promotion, probation or other consequenti
 |---|---|---|
 | Core implementation | Python | Shared implementation language and data ecosystem |
 | Data processing | Pandas | Suitable for prototype data transformations |
-| Schema validation | Pydantic | Typed schema and structured validation |
+| Schema validation | Rule-based Python + dataclasses | Explicit, testable rule catalogue (`schema_rules.py`, `gate.py`); Pydantic not needed |
 | Bronze storage | CSV, JSON and document files | Portable source representation |
 | Silver storage | Parquet | Typed and efficient structured storage |
 | OLAP | DuckDB | Embedded analytical processing |
 | Vector storage | ChromaDB | Local semantic document retrieval |
 | OLTP | SQLite | Lightweight transactional storage |
-| Feature store | Custom feature registry | Shared feature definitions with reduced infrastructure |
+| Feature store | Custom: DuckDB + Parquet (offline), SQLite (online), metadata registry | Point-in-time snapshots and low-latency serving without extra infrastructure |
 | AI-assisted generation | Rule-based logic and optional LLM | Flexible and explainable recommendation generation |
-| Orchestration | Prefect | Python-native workflow coordination |
+| Orchestration | Stage runner `src/run_pipeline.py` (Prefect wrapper planned for Task 6) | Ordered stages, stage logs, stop-on-failure; Prefect adds scheduling and retries later |
 | Configuration | YAML | Version-controlled configuration management |
 | Monitoring | Python Logging | Stage-level execution tracking |
 | Testing | Pytest | Automated component and integration validation |
-| Presentation | Streamlit | Rapid interactive prototype development |
+| Presentation | Streamlit (planned) | Rapid interactive prototype development |
 | Version control | Git and GitHub | Team collaboration and change tracking |
 
 The selected stack prioritises reproducibility, manageable implementation effort and local execution.
@@ -172,4 +172,4 @@ All components follow agreed data contracts and versioning conventions. Each com
 
 The high-level architecture diagram is maintained in the diagrams directory as high_level_architecture.mmd (Mermaid source; a PNG export is not included in this submission).
 
-Detailed component interfaces, execution sequences and data contracts will be defined during the subsequent low-level design and integration stages.
+Detailed component interfaces, execution sequences and data contracts are defined in [LLD.md](LLD.md); the implemented flow is described in [project_layout.md](project_layout.md).

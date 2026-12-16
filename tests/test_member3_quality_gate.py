@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from src.quality_governance import Member3QualityGate
-from src.storage.validation_contract import BronzeRecord
+from src.data_governance import Member3QualityGate
+from src.data_ingestion.storage.validation_contract import BronzeRecord
 
 
 def bronze(source_id, payload, employee_id=None, idx="1"):

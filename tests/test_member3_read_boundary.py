@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from src.composition import build_secured_application
-from src.quality_governance.read_boundary import DirectAccessDenied, is_sealed, trusted_access
-from src.quality_governance.secure_access import AccessDenied, Identity, SecureDataAccessService
+from src.data_governance.composition import build_secured_application
+from src.data_governance.read_boundary import DirectAccessDenied, is_sealed, trusted_access
+from src.data_governance.secure_access import AccessDenied, Identity, SecureDataAccessService
 
 from tests.conftest import AS_OF, build_project, run_pipeline
 
@@ -152,9 +152,10 @@ def test_no_application_module_reads_stores_directly():
         r"\b(?:silver|olap|oltp|vector_store|vector)\.(?:get_dataframe|query_table|get_employee_bundle|query_df|"
         r"get_point_in_time_snapshots|get_fairness_parity_by_shift|search|get_plan_details)\(")
     allowed = {
-        "storage/olap_store.py", "storage/vector_store.py", "storage/silver_store.py",   # store internals
-        "quality_governance/secure_access.py", "quality_governance/recovery.py",         # sanctioned, trusted path
-        "demo_member3_governance.py",                                                    # demonstrates the block itself
+        "data_ingestion/storage/olap_store.py", "data_ingestion/storage/vector_store.py",
+        "data_ingestion/storage/silver_store.py",   # store internals
+        "data_governance/secure_access.py", "data_governance/recovery.py",         # sanctioned, trusted path
+        "data_governance/demo_member3_governance.py",                                                    # demonstrates the block itself
     }
     offenders = sorted(
         path.relative_to(SRC).as_posix() for path in SRC.rglob("*.py")
@@ -196,6 +197,6 @@ def test_listing_and_reconciliations_are_row_scoped_and_default_deny(composed):
 
 
 def test_unsealed_stores_are_rejected_by_the_composition_root(tmp_path, monkeypatch):
-    monkeypatch.setattr("src.composition.is_sealed", lambda store, kind: False)
+    monkeypatch.setattr("src.data_governance.composition.is_sealed", lambda store, kind: False)
     with pytest.raises(RuntimeError, match="Read boundary is not enforced"):
         build_secured_application(build_project(tmp_path))
