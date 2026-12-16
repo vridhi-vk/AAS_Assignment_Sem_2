@@ -47,6 +47,6 @@ Relevance and per-employee revision counts are inputs the flow does not yet coll
 but not fed by the current run.
 
 ## Not produced
-The PDF report and the demo video need to be made by the team. Walkthrough: `python -m src.run_pipeline`, then
+The demo video is deferred and not included in this submission. The PDF report is `docs/Architecture_Pipeline_Report.pdf`. Walkthrough: `python -m src.run_pipeline`, then
 `python -m scripts.demo_task5_integrated` (quality gate pass vs quarantine, plans for EMP101-103, EMP104 without a plan, the
 EMP101 schedule event producing a revision that applies only after approval).

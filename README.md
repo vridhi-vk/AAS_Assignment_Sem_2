@@ -79,8 +79,8 @@ pip install -r requirements.txt
 python -m pytest -q
 python -m src.run_pipeline                             # the whole project as one flow: ingestion -> governance -> features -> plans -> event listener -> manifest/drift
 python -m src.run_pipeline --demo-failures             # same, plus a simulated feed outage (retried) and a corrupt feed (DLQ)
-python -m scripts.demo_task5_integrated                # Member 5 on the real flow, with human approvals
-python -m src.plan_engine.demo_task5                   # Member 5 engine on mock fixtures
+python -m scripts.demo_task5_integrated                # Member 5 on the real flow, with human approvals; writes data/outputs/task5_integrated
+python -m src.plan_engine.demo_task5                   # Member 5 engine on mock fixtures (standalone, different modules); writes data/outputs/task5
 python -m src.data_ingestion.demo_member2             # Member 2 ingestion/storage demo, all reads via SecureDataAccessService
 python -m src.data_governance.demo_member3             # real Member 3 gate over the full pipeline
 python -m src.data_governance.demo_member3_governance  # ten governance scenarios in a scratch workspace
@@ -121,6 +121,6 @@ Test status: see `evidence/pipeline/pytest_results.txt` for the last recorded `p
 - Member 4 feature engineering and unified feature store (offline DuckDB/Parquet + online SQLite, skew/leakage/fairness audits): Implemented and tested.
 - End-to-end flow runner (`python -m src.run_pipeline`): preflight -> ingestion + quality gate -> governance checkpoint -> feature store -> DS23 schedule-event refresh -> plan generation -> schedule-event listener -> observability (manifest + drift).
 - Member 5 learning plans, evaluation rubrics and event-driven schedule recalculation (`src/plan_engine`): Implemented and tested; reads M4 features through `GovernedFeatureAccess`, writes versioned plans to M2, humans approve plans and revisions.
-- Task 6 versioning / drift monitoring (`src/observability`): Implemented and tested (see [docs/task6_observability.md](docs/task6_observability.md)). Not produced: Prefect wrapper, Streamlit UI, the PDF report and the demo video.
+- Task 6 versioning / drift monitoring (`src/observability`): Implemented and tested (see [docs/task6_observability.md](docs/task6_observability.md)). Not produced: Prefect wrapper, Streamlit UI. The PDF report is produced at `docs/Architecture_Pipeline_Report.pdf`. The demo video is deferred and not included in this submission.
 
 This repository is maintained as a collaborative academic prototype.

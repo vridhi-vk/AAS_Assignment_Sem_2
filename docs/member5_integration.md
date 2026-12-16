@@ -63,13 +63,20 @@ members only through `secure_access`, `composition`, `GovernedFeatureAccess` and
 - Skill gaps, priorities, unverified skills, prerequisite order and baseline weekly hours are taken from the M4 record as is.
   Skills M4 cannot verify become `UNVERIFIED_SKILL_REVIEW_REQUIRED:<skill>` warnings, not guessed levels.
 - Reviewers: reporting manager from DS01 `manager_id` (`REPORTING_MANAGER`); DS16 rows give the reviewer role through
-  `reviewer_role` (`SME_ASSESSOR` or `POC_LEAD`, default `SME_ASSESSOR`). DS16 `POC-01` (HARIPRIYA GALLA) is the `POC_LEAD`
-  for rubrics that need one, such as MOD-PY-301 and MOD-LANG-302.
-- POC reviewer fallback: if a rubric needs a `POC_LEAD` and no eligible one exists, the plan is still generated with
-  `reviewer_id` null and the warning `NO_AUTHORISED_REVIEWER:<module_id>`. No reviewer is invented, and the warning does not
-  block generation or scheduling. A human must assign a POC lead before the plan is approved. The warning is no longer
-  raised for MOD-PY-301 and MOD-LANG-302 while the DS16 `POC_LEAD` row is present. `POC-01` is a placeholder record:
-  specialty and department are to be confirmed.
+  `reviewer_role` (`SME_ASSESSOR` or `POC_LEAD`, default `SME_ASSESSOR`).
+- POC reviewer identity: DS16 `POC-01` (HARIPRIYA GALLA, `POC_LEAD`, Applied AI Engineering) is the only `POC_LEAD` row.
+  The rubrics for MOD-PY-301 and MOD-LANG-302 require `POC_LEAD` (`schemas/rubric_registry.json`), so `POC-01` is their
+  `reviewer_id` in `data/outputs/task5_integrated`.
+- POC reviewer authorisation: `POC_LEAD` is a reviewer role, not an RBAC role. `authorize()` has no `POC_LEAD` entry.
+  Eligibility comes from the DS16 directory (`reviewer_role`) and the rubric's `reviewer_roles`, and the reviewer is not
+  the employee being assessed.
+- POC reviewer warning: if a rubric needs a `POC_LEAD` and no eligible DS16 row exists, the plan is still generated with
+  `reviewer_id` null and the warning `NO_AUTHORISED_REVIEWER:<module_id>`. No reviewer is invented, and the warning does
+  not block generation or scheduling. A human must assign a POC lead before the plan is approved. With the current DS16
+  data, the integrated run raises no such warning for MOD-PY-301 or MOD-LANG-302.
+- POC-01 is a synthetic directory entry. Its name, specialty and department must be confirmed against the real L&D
+  directory before any live use. HARIPRIYA GALLA is also recorded as DPO and business owner in
+  `docs/DPDP_IMPLEMENTATION_PLAN.md`, so the POC review is not independent of those roles.
 - Stale drafts: plan IDs are deterministic and `create_draft_plan` returns the stored plan for an existing `plan_id` and
   version. Reviewer changes therefore do not reach drafts that were already stored. The draft reset is a manual step that
   needs a backup first (see `docs/REPRODUCIBILITY.md`). Code-level draft refresh is not implemented.
@@ -87,3 +94,9 @@ python -m scripts.demo_task5_integrated         # real flow + human approvals, w
 python -m src.plan_engine.demo_task5            # standalone engine on mock fixtures, writes data/outputs/task5
 python -m pytest -q
 ```
+
+The two Task 5 demos are not the same run. `data/outputs/task5_integrated` (integrated) uses the real flow, the DS16
+directory and catalogue module IDs (for example MOD-GIT-101 for EMP101, MOD-PY-301 and MOD-LANG-302 for EMP103), with
+`POC-01` as the POC reviewer. `data/outputs/task5` (standalone) uses mock fixtures with different module IDs (MOD-STATS,
+MOD-PY-BRIDGE, MOD-LANGCHAIN, MOD-GCP and others) and SME-01, SME-02 and MGR-001 as reviewers. Do not compare their module
+lists or reviewer IDs directly.

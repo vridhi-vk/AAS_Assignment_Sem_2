@@ -351,8 +351,8 @@ def conops(st: dict) -> list:
          "Supplies expectations, appraisals and Week-1 feedback (DS06, DS07). Reviews and approves recommendations for team members."],
         ["Hiring Manager", "MANAGER (assumed)", "To be confirmed",
          "Supplies interview feedback (DS05) and reviews onboarding plans."],
-        ["Project / PoC Manager", "Not applicable (reviewer)", "POC_LEAD",
-         "Supplies PoC briefs, milestones and schedule-change events (DS11, DS22, DS23). Reviews work-stack plans."],
+        ["Project / PoC Manager", "Not applicable (no RBAC role)", "POC_LEAD",
+         "Supplies PoC briefs, milestones and schedule-change events (DS11, DS22, DS23). Reviews POC-module rubrics as the DS16 POC_LEAD (POC-01)."],
         ["L&D Team", "LD_PARTNER", "Not applicable",
          "Maintains the learning catalogue and rubric templates. Reviews personalised learning plans."],
         ["Subject Matter Expert", "SME_REVIEWER", "SME_ASSESSOR",
@@ -669,15 +669,16 @@ def plan_engine(st: dict) -> list:
     )
     return [
         para("7. Plan engine, evaluation and schedule integration", H1),
-        para("Draft plans from this run", H2),
+        para("Draft plans from the pipeline run (python -m src.run_pipeline, logs/pipeline_flow_report.json)", H2),
         table(["Employee", "Plan ID", "Modules (in order)", "Feasible", "Warnings", "Status"], plan_rows,
               [50, 130, 170, 45, 45, CONTENT_WIDTH - 440]),
         Spacer(1, 4),
         para(escape(refresh_text)),
         para(escape(listener_text)),
         para("Before and after a schedule disruption", H2),
-        para("These tables come from the Task 5 demo output in data/outputs/task5. Dates are start to end. "
-             "Each change is shown as a draft revision for approval.", NOTE),
+        para("These tables come from the standalone engine demo (python -m src.plan_engine.demo_task5, mock fixtures, "
+             "data/outputs/task5). They are not the integrated run in data/outputs/task5_integrated, which uses different "
+             "modules and reviewers. Dates are start to end. Each change is shown as a draft revision for approval.", NOTE),
         *_schedule_comparisons(),
     ]
 
@@ -686,7 +687,7 @@ def _schedule_comparisons() -> list:
     widths = [110, 45, 170, CONTENT_WIDTH - 325]
     header = ["Module", "Hours", "Before", "After"]
     blocks = [
-        ("EMP101, onboarding, release crunch (EVT-001). Plan end moves by 2 weeks, all modules still feasible.", [
+        ("EMP101, onboarding, release crunch (EVT-001). Plan end moves from 2027-01-05 to 2027-01-15, all modules still feasible.", [
             ["MOD-STATS", "4", "2026-12-07 to 2026-12-10", "2026-12-07 to 2026-12-21"],
             ["MOD-ML", "12", "2026-12-10 to 2026-12-24", "2026-12-21 to 2027-01-04"],
             ["MOD-GIT", "4", "2026-12-24 to 2026-12-29", "2027-01-04 to 2027-01-08"],
@@ -707,8 +708,8 @@ def _schedule_comparisons() -> list:
     parts = []
     for caption, rows in blocks:
         parts.append(KeepTogether([para(caption, NOTE), table(header, rows, widths), Spacer(1, 6)]))
-    parts.append(para("Event handling latency measured in the demo: EMP101 2.3 ms, EMP102 1.8 ms, EMP103 1.7 ms "
-                      "(NFR02 target 5 s)."))
+    parts.append(para("Event handling latency in the standalone demo run: EMP101 3.3 ms, EMP102 2.3 ms, EMP103 1.7 ms. "
+                      "Latency varies between runs (NFR02 target 5 s)."))
     return parts
 
 
@@ -769,7 +770,8 @@ def testing() -> list:
             "tests/test_member2_pipeline.py checks the retry sequence (TRANSIENT_FAILURE, TRANSIENT_FAILURE, RETRY_SUCCEEDED).",
             "tests/test_architecture_segregation.py checks import rules between packages.",
             "The eight-stage pipeline run passed all stages. The --demo-failures run exercised the retry and DLQ paths.",
-            "The integrated Task 5 demo runs in a scratch project and writes outputs to data/outputs/task5_integrated.",
+            "The integrated Task 5 demo runs in a scratch project and writes outputs to data/outputs/task5_integrated. "
+            "The standalone engine demo writes data/outputs/task5 from mock fixtures and uses a different module set.",
         ]),
     ]
 
@@ -780,9 +782,11 @@ def limitations() -> list:
         *bullets([
             "Data is synthetic or sample data. The prototype has not been tested on production HR data.",
             "The prototype is not certified against DPDP or any other regulation.",
-            "POC modules (MOD-PY-301, MOD-LANG-302) are assigned to POC-01 (POC_LEAD, DS16). POC-01 is a placeholder "
-            "record: specialty and department are placeholders to be confirmed. If no POC lead is available, the plan "
-            "shows a NO_AUTHORISED_REVIEWER warning.",
+            "POC modules (MOD-PY-301, MOD-LANG-302) are reviewed by POC-01 (HARIPRIYA GALLA, DS16 POC_LEAD). Name, "
+            "specialty and department are synthetic directory values to be confirmed before live use. POC_LEAD is a "
+            "reviewer role with no RBAC entry: eligibility comes from the DS16 directory and the rubric reviewer roles. "
+            "NO_AUTHORISED_REVIEWER is raised only when no eligible POC_LEAD exists.",
+            "The same person is recorded as DPO and business owner in the DPDP plan, so the POC review is not independent.",
             "Relevance and per-employee revision drift inputs are not fed by the end-to-end flow.",
             "Code-level draft refresh is not implemented. If a reviewer or rubric input changes, an existing draft plan "
             "with the same plan ID and version is returned unchanged.",
@@ -790,7 +794,7 @@ def limitations() -> list:
             "FEATURE_PIPELINE receive role-level access to employee-linked resources. Narrowing this is an open item.",
             "Standard runs inject no failures. Retry and DLQ evidence in section 4 comes from a --demo-failures run.",
             "Not every success metric is measured in this run. See docs/success_metrics.md for the full list.",
-            "Prefect, the Streamlit dashboard and the demo video are not produced in this submission.",
+            "Prefect and the Streamlit dashboard are not produced in this submission. The demo video is deferred.",
         ]),
     ]
 

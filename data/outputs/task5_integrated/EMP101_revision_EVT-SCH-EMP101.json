@@ -71,7 +71,8 @@
             }
           ],
           "pass_threshold": 80.0,
-          "reviewer_id": "MGR-501"
+          "reviewer_id": "MGR-501",
+          "reviewer_role": "REPORTING_MANAGER"
         },
         "planned_start": "2026-12-08",
         "planned_end": "2026-12-10",
@@ -114,7 +115,8 @@
             }
           ],
           "pass_threshold": 80.0,
-          "reviewer_id": "SME-01"
+          "reviewer_id": "SME-01",
+          "reviewer_role": "SME_ASSESSOR"
         },
         "planned_start": "2026-12-10",
         "planned_end": "2026-12-28",
@@ -156,7 +158,8 @@
             }
           ],
           "pass_threshold": 82.0,
-          "reviewer_id": "SME-01"
+          "reviewer_id": "SME-01",
+          "reviewer_role": "SME_ASSESSOR"
         },
         "planned_start": "2026-12-28",
         "planned_end": "2027-01-05",

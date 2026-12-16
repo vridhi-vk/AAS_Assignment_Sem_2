@@ -38,7 +38,8 @@
           }
         ],
         "pass_threshold": 80.0,
-        "reviewer_id": null
+        "reviewer_id": "POC-01",
+        "reviewer_role": "POC_LEAD"
       },
       "planned_start": "2026-12-08",
       "planned_end": "2026-12-14",
@@ -79,7 +80,8 @@
           }
         ],
         "pass_threshold": 82.0,
-        "reviewer_id": null
+        "reviewer_id": "POC-01",
+        "reviewer_role": "POC_LEAD"
       },
       "planned_start": "2026-12-14",
       "planned_end": "2026-12-21",
@@ -120,7 +122,8 @@
           }
         ],
         "pass_threshold": 85.0,
-        "reviewer_id": "SME-03"
+        "reviewer_id": "SME-03",
+        "reviewer_role": "SME_ASSESSOR"
       },
       "planned_start": "2026-12-21",
       "planned_end": "2026-12-25",
@@ -134,9 +137,7 @@
   "target_deadline": "2027-01-04",
   "feasible": true,
   "warnings": [
-    "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-PROMPT-GUARDRAILS",
-    "NO_AUTHORISED_REVIEWER:MOD-PY-301",
-    "NO_AUTHORISED_REVIEWER:MOD-LANG-302"
+    "UNVERIFIED_SKILL_REVIEW_REQUIRED:SK-PROMPT-GUARDRAILS"
   ],
   "rule_version": "1.0"
 }
