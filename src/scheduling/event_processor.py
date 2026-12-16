@@ -21,7 +21,7 @@ from src.scheduling.scheduler import (
     parse_timestamp,
     recalculate_schedule,
 )
-from src.storage.oltp_store import OLTPStore
+from src.scheduling.state_store import PlanStateStore
 
 
 @dataclass
@@ -101,7 +101,7 @@ def validate_event(event: ScheduleEvent) -> list[str]:
 
 
 class ScheduleEventProcessor:
-    def __init__(self, store: OLTPStore, reviewers: Optional[list[Reviewer]] = None) -> None:
+    def __init__(self, store: PlanStateStore, reviewers: Optional[list[Reviewer]] = None) -> None:
         self._store = store
         self._reviewers = reviewers or []
 

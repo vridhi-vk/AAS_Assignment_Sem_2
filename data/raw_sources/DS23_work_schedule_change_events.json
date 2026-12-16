@@ -1,0 +1,13 @@
+[
+  {
+    "record_id": "EVT-SCH-EMP101",
+    "employee_id": "EMP101",
+    "event_type": "RELEASE_CRUNCH",
+    "start_date": "2026-12-14",
+    "end_date": "2026-12-27",
+    "weekly_available_hours": 1.5,
+    "load_severity": "HIGH",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-12-04T09:00:00Z"
+  }
+]

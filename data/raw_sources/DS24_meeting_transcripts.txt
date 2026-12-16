@@ -1,0 +1,2 @@
+=== DOC_ID: TRN-EMP101 | EMPLOYEE_ID: EMP101 | TITLE: Week-1 Applied AI Squad Onboarding Transcript | FORMAL_REF: JD-AI-ENG@v2.0 | VERSION: v1.0 | TIMESTAMP: 2026-11-28T15:00:00Z ===
+[Tech Lead]: Ananya, make sure your Docker Compose sandbox mounts the DVC cache and run Git commit-lint before Tuesday 4pm PM triage.

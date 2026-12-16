@@ -13,7 +13,7 @@ from src.scheduling.scheduler import (
     generate_schedule,
     recalculate_schedule,
 )
-from src.storage.oltp_store import OLTPStore
+from src.scheduling.state_store import PlanStateStore
 
 CASES = {
     "EMP101": ["MOD-STATS", "MOD-ML", "MOD-GIT", "MOD-DOCKER"],
@@ -30,7 +30,7 @@ def _plan(employee_id):
 def _store_with_active_plan(employee_id):
     clean = load_clean_bundle(employee_id)
     plan = _plan(employee_id)
-    store = OLTPStore()
+    store = PlanStateStore()
     store.save_plan(plan)
     store.save_availability(clean.availability)
     store.set_approval(plan.plan_id, plan.plan_version, "active", "MANAGER001", "test")
@@ -229,7 +229,7 @@ def test_invalid_event_is_rejected_and_not_retryable():
 
 
 def test_event_without_active_plan_is_deferred():
-    store = OLTPStore()
+    store = PlanStateStore()
     outcome = ScheduleEventProcessor(store).process(load_event("EVT-001"))
     assert outcome.status == "deferred"
 

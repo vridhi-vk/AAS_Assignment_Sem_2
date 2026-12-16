@@ -1,0 +1,11 @@
+{
+  "policy_version": "1.0.0",
+  "owner": "Member 3 (Data Quality, Privacy & Governance) - prototype defaults, require HR/legal sign-off",
+  "description": "Retention periods (days) enforced by DataLifecycleService.apply_retention. Dry-run is the default; nothing is deleted until a run is applied by an ADMIN.",
+  "retention_days": {
+    "QUARANTINE_METADATA": 180,
+    "AUDIT_AND_REVIEW_LOGS": 365,
+    "RECOVERY_CORRECTIONS": 180,
+    "BRONZE_RAW": 730
+  }
+}

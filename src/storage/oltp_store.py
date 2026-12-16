@@ -1,276 +1,257 @@
-"""Minimal low-latency operational store (SQLite) for plans and schedule revisions.
+"""
+OLTP Operational Store (SQLite WAL mode):
+Provides the normalized operational schema and low-latency transactional CRUD
+persistence for active learning plans, module items, evaluation criteria,
+schedule change events, and timeline diffs.
 
-Tables follow LLD section 12: plans(plan_id, plan_version),
-schedule_revisions(plan_id, plan_version, schedule_version),
-event_outcomes(event_id), approvals and per-employee availability. Member 2 may
-replace this with the final physical implementation behind the same methods.
+Scope Note (Member 2):
+  Member 2 owns the SQLite OLTP database schema and storage operations.
+  Plan-generation algorithms and dynamic schedule-recalculation logic are
+  implemented by Member 5 on top of this store.
 """
 
 from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime, timezone
-from typing import Optional
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Dict, Iterator, List, Optional
 
-from src.common.contracts import (
-    Availability,
-    Plan,
-    ScheduleRevision,
-    from_dict,
-    to_dict,
-)
-
-_SCHEMA = """
-CREATE TABLE IF NOT EXISTS plans (
-    plan_id TEXT NOT NULL,
-    plan_version INTEGER NOT NULL,
-    employee_id TEXT NOT NULL,
-    approval_status TEXT NOT NULL,
-    payload TEXT NOT NULL,
-    PRIMARY KEY (plan_id, plan_version)
-);
-CREATE TABLE IF NOT EXISTS schedule_revisions (
-    plan_id TEXT NOT NULL,
-    plan_version INTEGER NOT NULL,
-    schedule_version INTEGER NOT NULL,
-    event_id TEXT NOT NULL UNIQUE,
-    status TEXT NOT NULL,
-    payload TEXT NOT NULL,
-    PRIMARY KEY (plan_id, plan_version, schedule_version)
-);
-CREATE TABLE IF NOT EXISTS event_outcomes (
-    event_id TEXT PRIMARY KEY,
-    employee_id TEXT,
-    payload_hash TEXT NOT NULL,
-    event_timestamp TEXT,
-    status TEXT NOT NULL,
-    errors TEXT NOT NULL,
-    raw_event TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS availability (
-    employee_id TEXT PRIMARY KEY,
-    payload TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS approvals (
-    approval_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    plan_id TEXT NOT NULL,
-    plan_version INTEGER NOT NULL,
-    schedule_version INTEGER,
-    action TEXT NOT NULL,
-    actor TEXT NOT NULL,
-    reason TEXT NOT NULL,
-    at TEXT NOT NULL
-);
-"""
+from src.utils.audit_logger import utc_now_iso
 
 
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+class OLTPOperationalStore:
+    """SQLite WAL operational database with pure CRUD storage APIs."""
 
+    def __init__(self, oltp_dir: Path, schema_sql_path: Path) -> None:
+        self.oltp_dir = oltp_dir
+        self.oltp_dir.mkdir(parents=True, exist_ok=True)
+        self.db_path = self.oltp_dir / "oltp_operational.db"
+        self.schema_sql_path = schema_sql_path
+        self._init_schema()
 
-class OLTPStore:
-    def __init__(self, path: str = ":memory:") -> None:
-        self._conn = sqlite3.connect(path)
-        self._conn.executescript(_SCHEMA)
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON;")
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
-    def close(self) -> None:
-        self._conn.close()
+    def _init_schema(self) -> None:
+        ddl = self.schema_sql_path.read_text(encoding="utf-8")
+        with self._connect() as conn:
+            conn.executescript(ddl)
 
-    # -- plans ------------------------------------------------------------- #
-    def save_plan(self, plan: Plan) -> str:
-        with self._conn:
-            self._conn.execute(
-                "INSERT OR REPLACE INTO plans VALUES (?, ?, ?, ?, ?)",
-                (
-                    plan.plan_id,
-                    plan.plan_version,
-                    plan.employee_id,
-                    plan.approval_status,
-                    json.dumps(to_dict(plan)),
-                ),
-            )
-        return f"plans/{plan.plan_id}/v{plan.plan_version}"
-
-    def get_plan(self, plan_id: str, plan_version: int) -> Optional[Plan]:
-        row = self._conn.execute(
-            "SELECT approval_status, payload FROM plans WHERE plan_id=? AND plan_version=?",
-            (plan_id, plan_version),
-        ).fetchone()
-        if row is None:
-            return None
-        plan = from_dict(Plan, json.loads(row[1]))
-        plan.approval_status = row[0]
-        return plan
-
-    def get_active_plan(self, employee_id: str) -> Optional[Plan]:
-        row = self._conn.execute(
-            "SELECT plan_id, plan_version FROM plans "
-            "WHERE employee_id=? AND approval_status='active' "
-            "ORDER BY plan_version DESC LIMIT 1",
-            (employee_id,),
-        ).fetchone()
-        return self.get_plan(*row) if row else None
-
-    def get_current_schedule(self, plan: Plan) -> Plan:
-        """Latest stored schedule for ``plan`` (latest revision, else the base plan)."""
-        row = self._conn.execute(
-            "SELECT payload FROM schedule_revisions WHERE plan_id=? AND plan_version=? "
-            "ORDER BY schedule_version DESC LIMIT 1",
-            (plan.plan_id, plan.plan_version),
-        ).fetchone()
-        if row is None:
-            return plan
-        revised = from_dict(ScheduleRevision, json.loads(row[0])).revised_plan
-        assert revised is not None
-        revised.approval_status = plan.approval_status
-        return revised
-
-    def set_approval(
-        self, plan_id: str, plan_version: int, status: str, actor: str, reason: str
-    ) -> None:
-        """Record a human approval-state change (draft -> under_review -> approved -> active)."""
-        with self._conn:
-            self._conn.execute(
-                "UPDATE plans SET approval_status=? WHERE plan_id=? AND plan_version=?",
-                (status, plan_id, plan_version),
-            )
-            self._conn.execute(
-                "INSERT INTO approvals (plan_id, plan_version, schedule_version, action, actor, reason, at) "
-                "VALUES (?, ?, NULL, ?, ?, ?, ?)",
-                (plan_id, plan_version, status, actor, reason, _now()),
-            )
-
-    # -- availability ------------------------------------------------------ #
-    def save_availability(self, availability: Availability) -> None:
-        with self._conn:
-            self._conn.execute(
-                "INSERT OR REPLACE INTO availability VALUES (?, ?)",
-                (availability.employee_id, json.dumps(to_dict(availability))),
-            )
-
-    def get_availability(self, employee_id: str) -> Optional[Availability]:
-        row = self._conn.execute(
-            "SELECT payload FROM availability WHERE employee_id=?", (employee_id,)
-        ).fetchone()
-        return from_dict(Availability, json.loads(row[0])) if row else None
-
-    # -- events and revisions --------------------------------------------- #
-    def get_event_outcome(self, event_id: str) -> Optional[dict]:
-        row = self._conn.execute(
-            "SELECT employee_id, payload_hash, event_timestamp, status, errors "
-            "FROM event_outcomes WHERE event_id=?",
-            (event_id,),
-        ).fetchone()
-        if row is None:
-            return None
-        return {
-            "employee_id": row[0],
-            "payload_hash": row[1],
-            "event_timestamp": row[2],
-            "status": row[3],
-            "errors": json.loads(row[4]),
-        }
-
-    def latest_event_timestamp(self, employee_id: str) -> Optional[str]:
-        rows = self._conn.execute(
-            "SELECT event_timestamp FROM event_outcomes WHERE employee_id=? AND status='processed'",
-            (employee_id,),
-        ).fetchall()
-        if not rows:
-            return None
-        from src.scheduling.scheduler import parse_timestamp
-
-        return max((r[0] for r in rows), key=parse_timestamp)
-
-    def get_revision_for_event(self, event_id: str) -> Optional[ScheduleRevision]:
-        row = self._conn.execute(
-            "SELECT payload, status FROM schedule_revisions WHERE event_id=?", (event_id,)
-        ).fetchone()
-        if row is None:
-            return None
-        revision = from_dict(ScheduleRevision, json.loads(row[0]))
-        revision.status = row[1]
-        return revision
-
-    def list_revisions(self, plan_id: str) -> list[ScheduleRevision]:
-        rows = self._conn.execute(
-            "SELECT payload, status FROM schedule_revisions WHERE plan_id=? ORDER BY schedule_version",
-            (plan_id,),
-        ).fetchall()
-        revisions = []
-        for payload, status in rows:
-            revision = from_dict(ScheduleRevision, json.loads(payload))
-            revision.status = status
-            revisions.append(revision)
-        return revisions
-
-    def record_event_outcome(
+    # ---- Plan & Evaluation Storage CRUD ----
+    def save_plan(
         self,
-        event_id: str,
-        employee_id: Optional[str],
-        payload_hash: str,
-        event_timestamp: Optional[str],
-        status: str,
-        errors: list[str],
-        raw_event: dict,
-        revision: Optional[ScheduleRevision] = None,
-        availability: Optional[Availability] = None,
+        plan: Dict[str, Any],
+        module_items: List[Dict[str, Any]],
+        evaluation_criteria: List[Dict[str, Any]],
     ) -> None:
-        """Atomically persist the raw event outcome, revision and updated capacity."""
-        with self._conn:  # single transaction
-            self._conn.execute(
-                "INSERT INTO event_outcomes VALUES (?, ?, ?, ?, ?, ?, ?)",
+        """Atomically persist a learning plan, its module items, and evaluation criteria."""
+        now = utc_now_iso()
+        with self._connect() as conn:
+            conn.execute("DELETE FROM active_learning_plans WHERE plan_id = ?", (plan["plan_id"],))
+            conn.execute(
+                """
+                INSERT INTO active_learning_plans
+                (plan_id, employee_id, track, target_role_or_poc, plan_version, status,
+                 weekly_bandwidth_hours, total_estimated_hours, start_date, target_end_date,
+                 human_approver_id, approved_at, dataset_version, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
                 (
-                    event_id,
-                    employee_id,
-                    payload_hash,
-                    event_timestamp,
-                    status,
-                    json.dumps(errors),
-                    json.dumps(raw_event, default=str),
+                    plan["plan_id"],
+                    plan["employee_id"],
+                    plan["track"],
+                    plan["target_role_or_poc"],
+                    int(plan.get("plan_version", 1)),
+                    plan.get("status", "DRAFT_PENDING_APPROVAL"),
+                    float(plan["weekly_bandwidth_hours"]),
+                    float(plan["total_estimated_hours"]),
+                    plan["start_date"],
+                    plan["target_end_date"],
+                    plan.get("human_approver_id"),
+                    plan.get("approved_at"),
+                    plan["dataset_version"],
+                    plan.get("created_at", now),
+                    plan.get("updated_at", now),
                 ),
             )
-            if revision is not None:
-                self._conn.execute(
-                    "INSERT INTO schedule_revisions VALUES (?, ?, ?, ?, ?, ?)",
+            for item in module_items:
+                conn.execute(
+                    """
+                    INSERT INTO plan_module_items
+                    (plan_item_id, plan_id, module_id, sequence_order, prerequisite_ids_json,
+                     estimated_hours, scheduled_start_date, scheduled_end_date,
+                     evaluation_checkpoint_date, item_status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
                     (
-                        revision.plan_id,
-                        revision.plan_version,
-                        revision.schedule_version,
-                        revision.event_id,
-                        revision.status,
-                        json.dumps(to_dict(revision)),
+                        item["plan_item_id"],
+                        plan["plan_id"],
+                        item["module_id"],
+                        int(item["sequence_order"]),
+                        json.dumps(item.get("prerequisites", [])),
+                        float(item["estimated_hours"]),
+                        item["scheduled_start_date"],
+                        item["scheduled_end_date"],
+                        item["evaluation_checkpoint_date"],
+                        item.get("item_status", "NOT_STARTED"),
                     ),
                 )
-            if availability is not None:
-                self._conn.execute(
-                    "INSERT OR REPLACE INTO availability VALUES (?, ?)",
-                    (availability.employee_id, json.dumps(to_dict(availability))),
+            for crit in evaluation_criteria:
+                conn.execute(
+                    """
+                    INSERT INTO module_evaluation_criteria
+                    (eval_criteria_id, plan_item_id, rubric_id, practical_task_spec,
+                     pass_threshold, designated_reviewer_role, designated_reviewer_id,
+                     achieved_score, reviewer_signoff_status, signed_off_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        crit["eval_criteria_id"],
+                        crit["plan_item_id"],
+                        crit["rubric_id"],
+                        crit["practical_task_spec"],
+                        float(crit["pass_threshold"]),
+                        crit["designated_reviewer_role"],
+                        crit.get("designated_reviewer_id"),
+                        crit.get("achieved_score"),
+                        crit.get("reviewer_signoff_status", "PENDING"),
+                        crit.get("signed_off_at"),
+                    ),
                 )
 
-    def approve_revision(self, event_id: str, actor: str, reason: str) -> ScheduleRevision:
-        """Human approval of a pending revision; infeasible revisions cannot be activated."""
-        revision = self.get_revision_for_event(event_id)
-        if revision is None:
-            raise KeyError(f"No revision for event {event_id}")
-        if revision.status == "infeasible":
-            raise ValueError("Infeasible revision cannot be activated; resolve warnings first")
-        with self._conn:
-            self._conn.execute(
-                "UPDATE schedule_revisions SET status='active' WHERE event_id=?", (event_id,)
+    def update_plan_approval(self, plan_id: str, human_approver_id: str, status: str = "APPROVED_ACTIVE") -> None:
+        now = utc_now_iso()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE active_learning_plans
+                SET status = ?, human_approver_id = ?, approved_at = ?, updated_at = ?
+                WHERE plan_id = ?
+                """,
+                (status, human_approver_id, now, now, plan_id),
             )
-            self._conn.execute(
-                "INSERT INTO approvals (plan_id, plan_version, schedule_version, action, actor, reason, at) "
-                "VALUES (?, ?, ?, 'revision_approved', ?, ?, ?)",
+
+    def get_plan_details(self, plan_id: str) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            plan = conn.execute(
+                "SELECT * FROM active_learning_plans WHERE plan_id = ?",
+                (plan_id,),
+            ).fetchone()
+            if not plan:
+                return None
+            items = conn.execute(
+                """
+                SELECT i.*, e.eval_criteria_id, e.rubric_id, e.practical_task_spec,
+                       e.pass_threshold, e.designated_reviewer_role, e.reviewer_signoff_status
+                FROM plan_module_items i
+                LEFT JOIN module_evaluation_criteria e ON i.plan_item_id = e.plan_item_id
+                WHERE i.plan_id = ?
+                ORDER BY i.sequence_order ASC
+                """,
+                (plan_id,),
+            ).fetchall()
+            diffs = conn.execute(
+                "SELECT * FROM plan_timeline_diffs WHERE plan_id = ? ORDER BY to_plan_version ASC",
+                (plan_id,),
+            ).fetchall()
+            return {
+                "plan": dict(plan),
+                "items": [dict(r) for r in items],
+                "timeline_diffs": [dict(d) for d in diffs],
+            }
+
+    def list_tables(self) -> List[str]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            ).fetchall()
+            return [r["name"] for r in rows]
+
+    # ---- Schedule Event & Timeline Diff Persistence (used by Member 5) ----
+    def save_schedule_event(self, event: Dict[str, Any]) -> None:
+        now = utc_now_iso()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO schedule_change_events
+                (event_id, employee_id, event_type, old_weekly_hours, new_weekly_hours,
+                 effective_start_date, effective_end_date, source_system, received_at, processed_status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
                 (
-                    revision.plan_id,
-                    revision.plan_version,
-                    revision.schedule_version,
-                    actor,
-                    reason,
-                    _now(),
+                    event["event_id"],
+                    event["employee_id"],
+                    event["event_type"],
+                    float(event["old_weekly_hours"]),
+                    float(event["new_weekly_hours"]),
+                    event["effective_start_date"],
+                    event["effective_end_date"],
+                    event.get("source_system", "EXTERNAL"),
+                    event.get("received_at", now),
+                    event.get("processed_status", "RECEIVED"),
                 ),
             )
-        revision.status = "active"
-        return revision
+
+    def save_recalculated_timeline(
+        self,
+        plan_id: str,
+        event_id: str,
+        from_version: int,
+        to_version: int,
+        new_weekly_hours: float,
+        new_target_end_date: str,
+        updated_items: List[Dict[str, Any]],
+        diff_payload: List[Dict[str, Any]],
+    ) -> str:
+        """Persist externally computed schedule updates and timeline diff atomically."""
+        now = utc_now_iso()
+        diff_id = f"DIFF-{plan_id}-V{to_version}"
+        with self._connect() as conn:
+            for item in updated_items:
+                conn.execute(
+                    """
+                    UPDATE plan_module_items
+                    SET scheduled_start_date = ?, scheduled_end_date = ?, evaluation_checkpoint_date = ?
+                    WHERE plan_item_id = ?
+                    """,
+                    (
+                        item["scheduled_start_date"],
+                        item["scheduled_end_date"],
+                        item["evaluation_checkpoint_date"],
+                        item["plan_item_id"],
+                    ),
+                )
+            conn.execute(
+                """
+                UPDATE active_learning_plans
+                SET plan_version = ?, weekly_bandwidth_hours = ?, target_end_date = ?, updated_at = ?
+                WHERE plan_id = ?
+                """,
+                (to_version, float(new_weekly_hours), new_target_end_date, now, plan_id),
+            )
+            conn.execute(
+                """
+                INSERT INTO plan_timeline_diffs
+                (diff_id, plan_id, event_id, from_plan_version, to_plan_version, diff_payload_json, recalculated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (diff_id, plan_id, event_id, from_version, to_version, json.dumps(diff_payload), now),
+            )
+            conn.execute(
+                "UPDATE schedule_change_events SET processed_status = 'APPLIED' WHERE event_id = ?",
+                (event_id,),
+            )
+        return diff_id

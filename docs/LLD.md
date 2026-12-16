@@ -277,6 +277,8 @@ status = passed \| quarantined; errors/warnings are lists of sanitised codes. A 
 
 Expected failures are business outcomes, not transient exceptions. Only technical failures may be retried. A failed record must not reach features or plan generation; a batch continues with other records.
 
+**Implementation status (Member 3).** The gate is `src.quality_governance.Member3QualityGate` (Member 2's `ValidationGate`); a record yields `PASS`, `WARN` (accepted, with `REVIEW_REQUIRED:*` / PII-masked notes) or `QUARANTINE`. The prototype returns a `ValidationDecision` (status, scrubbed payload, violation codes) rather than the `ValidationResult`/`CleanBundle` JSON above; the field mapping is status→status, violations→errors/warnings, quarantine pointer→`quarantine_ref`. Source completeness (`evaluate_source_completeness`), JD/rubric registries, schedule feed-state semantics, RBAC (`SecureDataAccessService`), recovery (`QuarantineRecoveryService`) and audit events are specified in [member3_README.md](member3_README.md). Downstream (M4/M5) must call `assert_downstream_ready` / `evaluate_employee_readiness` before using the data; a missing schedule feed is never treated as zero or unrestricted availability. Application reads of Silver/OLAP/vector/OLTP go through `SecureDataAccessService` behind the read boundary assembled by `src/composition.py` (in-process guard only; production needs database/OS-level controls and a real identity provider). Member 4/5 implementations are not part of this repository snapshot.
+
 # 08 Feature engineering contract
 
 ## FeatureRecord (M4 → M5)

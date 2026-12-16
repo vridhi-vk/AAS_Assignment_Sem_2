@@ -1,19 +1,24 @@
 # Python virtual environment
 .venv/
+venv/
+env/
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 
 # Secrets and API keys
 .env
+.env.*
 
-# Runtime logs
-logs/*.log
+# Runtime logs and generated pipeline storage (root-level only)
+/logs/
+/storage/
 
 # Local IDE settings
 .vscode/
+.idea/
 
 # Generated databases
 *.db
@@ -22,3 +27,7 @@ logs/*.log
 
 # Vector database
 chroma_db/
+
+# OS files
+.DS_Store
+Thumbs.db

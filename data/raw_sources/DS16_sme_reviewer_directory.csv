@@ -1,0 +1,4 @@
+record_id,sme_id,display_name,specialty_domain,department,source_version,event_timestamp
+SME-REC-01,SME-01,Dr. Kavita Rao,ML & Docker,Applied AI Engineering,v1.0,2026-01-01T00:00:00Z
+SME-REC-02,SME-02,Arjun Mehta,System Design & Cloud,Core Platform Engineering,v1.0,2026-01-01T00:00:00Z
+SME-REC-03,SME-03,Nisha Kapoor,LangChain & GCP Vertex AI,Digital Commerce,v1.0,2026-01-01T00:00:00Z

@@ -1,0 +1,16 @@
+{
+  "registry_version": "1.0.0",
+  "owner": "Member 3 (Data Quality, Privacy & Governance) with L&D/SME approvers (prototype metadata)",
+  "description": "Approved evaluation-rubric metadata. A DS15 rubric is valid only if its (rubric_id, rubric_version) is APPROVED here, effective on the processing date and not superseded.",
+  "rubrics": [
+    {"rubric_id": "RUB-GIT-101", "rubric_version": "v1.0", "module_id": "MOD-GIT-101", "status": "APPROVED", "effective_from": "2026-10-01", "effective_to": null, "superseded_by": null, "reviewer_roles": ["REPORTING_MANAGER", "SME_ASSESSOR"], "approved_by": "LD-GOVERNANCE", "approved_on": "2026-09-28"},
+    {"rubric_id": "RUB-DOCKER-102", "rubric_version": "v1.0", "module_id": "MOD-DOCKER-102", "status": "APPROVED", "effective_from": "2026-10-01", "effective_to": null, "superseded_by": null, "reviewer_roles": ["REPORTING_MANAGER", "SME_ASSESSOR"], "approved_by": "LD-GOVERNANCE", "approved_on": "2026-09-28"},
+    {"rubric_id": "RUB-ML-103", "rubric_version": "v1.0", "module_id": "MOD-ML-103", "status": "APPROVED", "effective_from": "2026-10-01", "effective_to": null, "superseded_by": null, "reviewer_roles": ["REPORTING_MANAGER", "SME_ASSESSOR"], "approved_by": "LD-GOVERNANCE", "approved_on": "2026-09-28"},
+    {"rubric_id": "RUB-CLOUD-201", "rubric_version": "v1.0", "module_id": "MOD-CLOUD-201", "status": "APPROVED", "effective_from": "2026-10-01", "effective_to": null, "superseded_by": null, "reviewer_roles": ["REPORTING_MANAGER", "SME_ASSESSOR"], "approved_by": "LD-GOVERNANCE", "approved_on": "2026-09-28"},
+    {"rubric_id": "RUB-SYSDES-202", "rubric_version": "v1.0", "module_id": "MOD-SYSDES-202", "status": "APPROVED", "effective_from": "2026-10-01", "effective_to": null, "superseded_by": null, "reviewer_roles": ["REPORTING_MANAGER", "SME_ASSESSOR"], "approved_by": "LD-GOVERNANCE", "approved_on": "2026-09-28"},
+    {"rubric_id": "RUB-LEAD-203", "rubric_version": "v1.0", "module_id": "MOD-LEAD-203", "status": "APPROVED", "effective_from": "2026-10-01", "effective_to": null, "superseded_by": null, "reviewer_roles": ["REPORTING_MANAGER", "SME_ASSESSOR"], "approved_by": "LD-GOVERNANCE", "approved_on": "2026-09-28"},
+    {"rubric_id": "RUB-PY-301", "rubric_version": "v1.0", "module_id": "MOD-PY-301", "status": "APPROVED", "effective_from": "2026-10-01", "effective_to": null, "superseded_by": null, "reviewer_roles": ["REPORTING_MANAGER", "SME_ASSESSOR", "POC_LEAD"], "approved_by": "LD-GOVERNANCE", "approved_on": "2026-09-28"},
+    {"rubric_id": "RUB-LANG-302", "rubric_version": "v1.0", "module_id": "MOD-LANG-302", "status": "APPROVED", "effective_from": "2026-10-01", "effective_to": null, "superseded_by": null, "reviewer_roles": ["REPORTING_MANAGER", "SME_ASSESSOR", "POC_LEAD"], "approved_by": "LD-GOVERNANCE", "approved_on": "2026-09-28"},
+    {"rubric_id": "RUB-GCP-303", "rubric_version": "v1.0", "module_id": "MOD-GCP-303", "status": "APPROVED", "effective_from": "2026-10-01", "effective_to": null, "superseded_by": null, "reviewer_roles": ["REPORTING_MANAGER", "SME_ASSESSOR"], "approved_by": "LD-GOVERNANCE", "approved_on": "2026-09-28"}
+  ]
+}

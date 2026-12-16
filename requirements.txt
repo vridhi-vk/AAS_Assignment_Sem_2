@@ -1,5 +1,9 @@
 prefect
-pandas
+pandas>=2.3,<3
 pyyaml
 pytest
 python-dotenv
+numpy
+pyarrow
+duckdb
+chromadb

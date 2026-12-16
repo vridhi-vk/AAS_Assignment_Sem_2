@@ -16,6 +16,8 @@ flowchart TD
         Q["Validation and Privacy Scrubbing"]
         V{"Quality Gate"}
         X["Restricted Quarantine"]
+        HRQ["Human Review Queue - flags only, never auto-reject"]
+        ACC["SecureDataAccessService - RBAC read boundary"]
     end
 
     subgraph STORAGE["Member 2 - Storage"]
@@ -61,6 +63,15 @@ flowchart TD
 
     V -->|Failed| X
     V -->|Passed| SIL
+    V -.->|Conflicting feedback flagged| HRQ
+
+    SIL -.->|All application reads| ACC
+    OLAP -.->|All application reads| ACC
+    VECTOR -.->|All application reads| ACC
+    OLTP -.->|All application reads| ACC
+    ACC -.->|Authorised, audited| FE
+    ACC -.->|Authorised, audited| P
+    ACC -.->|Authorised, audited| APP
 
     SIL --> OLAP
     SIL --> VECTOR
@@ -111,7 +122,7 @@ flowchart TD
     classDef error fill:#fce7e7,stroke:#dc2626,color:#7f1d1d
 
     class I,B ingestion
-    class Q,V quality
+    class Q,V,HRQ,ACC quality
     class X error
     class SIL,OLAP,VECTOR,OLTP storage
     class FE,FS features

@@ -1,0 +1,2 @@
+=== DOC_ID: UNSAID-EMP101 | EMPLOYEE_ID: EMP101 | TITLE: Week-1 Manager Check-In Unsaid Expectations | FORMAL_REF: JD-AI-ENG@v2.0 | VERSION: v1.0 | TIMESTAMP: 2026-11-30T17:00:00Z ===
+Formal JD lists ML, Git, Docker, but day-1 squad reality also requires: (1) using internal Docker Compose GPU sandbox with DVC model registry hooks, (2) following squad Git commit-lint & PR checklist before Tuesday 4pm PM triage, and (3) documenting experiment drift metrics in Confluence.

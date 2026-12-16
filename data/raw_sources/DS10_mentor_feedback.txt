@@ -1,0 +1,2 @@
+=== DOC_ID: MNT-EMP102 | EMPLOYEE_ID: EMP102 | TITLE: Staff Mentor Assessment for Senior Engineer Track | FORMAL_REF: JD-SR-ENG@v2.0 | VERSION: v1.0 | TIMESTAMP: 2026-11-22T11:30:00Z ===
+Mentor observation: Rohan handles API implementation smoothly. Before promotion panel, prioritize Cloud resilience patterns, distributed System Design case studies, and leading sprint architecture reviews.

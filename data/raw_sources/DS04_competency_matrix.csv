@@ -1,0 +1,7 @@
+record_id,matrix_id,jd_id,jd_version,competency_name,required_level,weight,source_version,event_timestamp
+MAT-001,MAT-AI-ML,JD-AI-ENG,v2.0,ML,3,0.4,v2.0,2026-01-01T00:00:00Z
+MAT-002,MAT-AI-GIT,JD-AI-ENG,v2.0,Git,3,0.25,v2.0,2026-01-01T00:00:00Z
+MAT-003,MAT-AI-DCK,JD-AI-ENG,v2.0,Docker,3,0.35,v2.0,2026-01-01T00:00:00Z
+MAT-004,MAT-SR-SYS,JD-SR-ENG,v2.0,System Design,4,0.4,v2.0,2026-02-01T00:00:00Z
+MAT-005,MAT-SR-LDR,JD-SR-ENG,v2.0,Leadership,4,0.3,v2.0,2026-02-01T00:00:00Z
+MAT-006,MAT-SR-CLD,JD-SR-ENG,v2.0,Cloud,4,0.3,v2.0,2026-02-01T00:00:00Z

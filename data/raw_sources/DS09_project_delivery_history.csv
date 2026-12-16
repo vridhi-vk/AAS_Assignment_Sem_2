@@ -1,0 +1,3 @@
+record_id,delivery_id,employee_id,project_name,role_in_project,tech_stack_used,delivery_outcome,completed_date,source_version,event_timestamp
+DEL-001,DEL-EMP102-1,EMP102,Unified Billing REST Gateway,Lead Backend Developer,Python|SQL|REST APIs,ON_TIME_ZERO_P1,2026-09-15,v1.0,2026-09-15T18:00:00Z
+DEL-002,DEL-EMP103-1,EMP103,Checkout Payment Ledger,.NET Core Engineer,C#|.NET|SQL,ON_TIME,2026-10-20,v1.0,2026-10-20T18:00:00Z

@@ -1,0 +1,2 @@
+=== DOC_ID: KT-EMP103 | EMPLOYEE_ID: EMP103 | TITLE: GenAI PoC Architecture & LangChain KT | FORMAL_REF: POC-GENAI-01 | VERSION: v1.0 | TIMESTAMP: 2026-12-02T14:00:00Z ===
+KT handoff for Meera: wrap LangChain retrieval chains in Python FastAPI and deploy containers to GCP Cloud Run calling Vertex AI.

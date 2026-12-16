@@ -1,0 +1,141 @@
+{
+  "plan_id": "PLAN-10d906d4-66ed-5850-9a63-888d1ad96f42",
+  "plan_version": 1,
+  "employee_id": "EMP103",
+  "scenario_type": "poc_shift",
+  "feature_id": "FEAT-INTERIM-EMP103-None",
+  "lineage_id": "LIN-10d906d4-66ed-5850-9a63-888d1ad96f42",
+  "approval_status": "active",
+  "schedule_version": 1,
+  "modules": [
+    {
+      "module_id": "MOD-PY-301",
+      "module_version": "2026.2",
+      "order": 1,
+      "skill_ids": [
+        "SK-PYTHON"
+      ],
+      "duration_hours": 5.0,
+      "prerequisite_module_ids": [],
+      "source_record_ids": [
+        "DS01:EMP103"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-PY-301",
+        "rubric_version": "v1.0",
+        "task": "Typed Python Async Service",
+        "deliverable": "Convert .NET service pattern into tested Python API.",
+        "criteria": [
+          {
+            "criterion_id": "RUB-PY-301-C1",
+            "description": "Technical correctness & reproducibility",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "RUB-PY-301-C2",
+            "description": "Documentation & operational safety",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 80.0,
+        "reviewer_id": null
+      },
+      "planned_start": "2026-12-07",
+      "planned_end": "2026-12-11",
+      "evaluation_date": "2026-12-11",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-PYTHON;prerequisite_of:MOD-LANG-302"
+    },
+    {
+      "module_id": "MOD-LANG-302",
+      "module_version": "2026.2",
+      "order": 2,
+      "skill_ids": [
+        "SK-LANGCHAIN"
+      ],
+      "duration_hours": 6.0,
+      "prerequisite_module_ids": [
+        "MOD-PY-301"
+      ],
+      "source_record_ids": [
+        "DS01:EMP103"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-LANG-302",
+        "rubric_version": "v1.0",
+        "task": "Build Grounded LangChain RAG Chain",
+        "deliverable": "Implement chunking, retrieval citations, and eval.",
+        "criteria": [
+          {
+            "criterion_id": "RUB-LANG-302-C1",
+            "description": "Technical correctness & reproducibility",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "RUB-LANG-302-C2",
+            "description": "Documentation & operational safety",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 82.0,
+        "reviewer_id": null
+      },
+      "planned_start": "2026-12-11",
+      "planned_end": "2026-12-18",
+      "evaluation_date": "2026-12-18",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-LANGCHAIN;prerequisite_of:MOD-GCP-303"
+    },
+    {
+      "module_id": "MOD-GCP-303",
+      "module_version": "2026.2",
+      "order": 3,
+      "skill_ids": [
+        "SK-GCP"
+      ],
+      "duration_hours": 5.0,
+      "prerequisite_module_ids": [
+        "MOD-LANG-302"
+      ],
+      "source_record_ids": [
+        "DS01:EMP103"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-GCP-303",
+        "rubric_version": "v1.0",
+        "task": "Deploy GenAI PoC on GCP Cloud Run",
+        "deliverable": "Serve Vertex AI endpoint with latency & safety checks.",
+        "criteria": [
+          {
+            "criterion_id": "RUB-GCP-303-C1",
+            "description": "Technical correctness & reproducibility",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "RUB-GCP-303-C2",
+            "description": "Documentation & operational safety",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 85.0,
+        "reviewer_id": "SME-03"
+      },
+      "planned_start": "2026-12-18",
+      "planned_end": "2026-12-24",
+      "evaluation_date": "2026-12-24",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-GCP"
+    }
+  ],
+  "schedule_start": "2026-12-07",
+  "target_deadline": "2027-01-04",
+  "feasible": true,
+  "warnings": [
+    "NO_AUTHORISED_REVIEWER:MOD-PY-301",
+    "NO_AUTHORISED_REVIEWER:MOD-LANG-302"
+  ],
+  "rule_version": "1.0"
+}

@@ -1,4 +1,6 @@
-"""Task 5 demo: plans, evaluation criteria and event-driven recalculation for the 3 cases.
+"""Task 5 demo on mock fixtures (standalone engine): plans, evaluation criteria and event-driven recalculation.
+
+For the integrated run on real Silver data see ``src.demo_task5_integrated``.
 
 Run from the repository root:  python -m src.demo_task5
 Writes JSON and a before/after comparison to data/outputs/task5/.
@@ -14,7 +16,7 @@ from src.common.fixtures import load_clean_bundle, load_event, load_features
 from src.learning_plan import build_draft_plan
 from src.scheduling.event_processor import ScheduleEventProcessor
 from src.scheduling.scheduler import check_prerequisite_compliance
-from src.storage.oltp_store import OLTPStore
+from src.scheduling.state_store import PlanStateStore
 
 CASES = [("EMP101", "EVT-001"), ("EMP102", "EVT-002"), ("EMP103", "EVT-003")]
 OUTPUT_DIR = Path(__file__).resolve().parents[1] / "data" / "outputs" / "task5"
@@ -38,7 +40,7 @@ def _write(name: str, payload: object) -> None:
 
 
 def main() -> None:
-    store = OLTPStore(":memory:")
+    store = PlanStateStore(":memory:")
     reviewers = load_clean_bundle("EMP101").reviewers
     processor = ScheduleEventProcessor(store, reviewers)
     report: list[str] = ["# Task 5 sample outputs: before vs after schedule disruption", ""]

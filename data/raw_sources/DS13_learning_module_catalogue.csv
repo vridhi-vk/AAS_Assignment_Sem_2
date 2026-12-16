@@ -1,0 +1,10 @@
+record_id,module_id,module_title,catalog_version,domain,skills_covered,estimated_hours,modality,target_scenarios,source_version,event_timestamp
+CAT-001,MOD-GIT-101,Production Git Workflows & CI Checks,2026.2,Software Foundations,Git,3.0,HANDS_ON_LAB,ONBOARDING,2026.2,2026-10-01T00:00:00Z
+CAT-002,MOD-DOCKER-102,Docker Containerization & GPU Compose,2026.2,Cloud & Containers,Docker,5.0,HANDS_ON_LAB,ONBOARDING,2026.2,2026-10-01T00:00:00Z
+CAT-003,MOD-ML-103,Applied Machine Learning Pipelines & Drift Evaluation,2026.2,Applied AI,ML,8.0,SANDBOX_POC,ONBOARDING,2026.2,2026-10-01T00:00:00Z
+CAT-004,MOD-CLOUD-201,Cloud Architecture & Multi-Region Reliability,2026.2,Cloud Engineering,Cloud,8.0,HANDS_ON_LAB,PROMOTION,2026.2,2026-10-01T00:00:00Z
+CAT-005,MOD-SYSDES-202,Distributed System Design & Trade-Off RFCs,2026.2,Architecture,System Design,10.0,MENTOR_SESSION,PROMOTION,2026.2,2026-10-01T00:00:00Z
+CAT-006,MOD-LEAD-203,Engineering Leadership & Cross-Team Mentoring,2026.2,Leadership,Leadership,6.0,MENTOR_SESSION,PROMOTION,2026.2,2026-10-01T00:00:00Z
+CAT-007,MOD-PY-301,Python Fast-Track for .NET Developers,2026.2,Polyglot Engineering,Python,5.0,SELF_PACED,POC_SHIFT,2026.2,2026-10-01T00:00:00Z
+CAT-008,MOD-LANG-302,LangChain RAG Workflows & Prompt Guardrails,2026.2,GenAI,LangChain,6.0,SANDBOX_POC,POC_SHIFT,2026.2,2026-10-01T00:00:00Z
+CAT-009,MOD-GCP-303,GCP Vertex AI & Cloud Run PoC Deployment,2026.2,Cloud AI,GCP,5.0,SANDBOX_POC,POC_SHIFT,2026.2,2026-10-01T00:00:00Z

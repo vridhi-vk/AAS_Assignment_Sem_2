@@ -1,0 +1,30 @@
+[
+  {
+    "record_id": "APR-EMP102-2026H1",
+    "employee_id": "EMP102",
+    "cycle_name": "FY2026-H1",
+    "appraisal_rating": 4.6,
+    "promotion_nominated": true,
+    "development_gaps": [
+      "Distributed System Design RFC ownership",
+      "Cloud multi-region architecture",
+      "Cross-team technical Leadership"
+    ],
+    "reviewer_comments": "Consistently exceeds Software Engineer bar on Python/SQL/REST APIs; ready for Senior Engineer promotion track.",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-06-25T12:00:00Z"
+  },
+  {
+    "record_id": "APR-EMP104-2026H1",
+    "employee_id": "EMP104",
+    "cycle_name": "FY2026-H1",
+    "appraisal_rating": 1.2,
+    "promotion_nominated": true,
+    "development_gaps": [
+      "Missing appraisal evidence"
+    ],
+    "reviewer_comments": "Contradictory malformed appraisal record.",
+    "source_version": "v1.0",
+    "event_timestamp": "2026-06-25T12:00:00Z"
+  }
+]

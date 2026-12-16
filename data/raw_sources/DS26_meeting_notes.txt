@@ -1,0 +1,2 @@
+=== DOC_ID: MTG-EMP102 | EMPLOYEE_ID: EMP102 | TITLE: Senior Engineer Promotion Readiness Sync Notes | FORMAL_REF: JD-SR-ENG@v2.0 | VERSION: v1.0 | TIMESTAMP: 2026-11-25T16:00:00Z ===
+Action items for Rohan: complete Cloud multi-region lab and present a distributed System Design RFC to demonstrate Leadership.

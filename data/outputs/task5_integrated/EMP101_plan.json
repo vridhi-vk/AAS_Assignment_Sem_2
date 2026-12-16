@@ -1,0 +1,141 @@
+{
+  "plan_id": "PLAN-7e3d0d48-49fd-5f9e-a773-bddfe88a28dc",
+  "plan_version": 1,
+  "employee_id": "EMP101",
+  "scenario_type": "onboarding",
+  "feature_id": "FEAT-INTERIM-EMP101-None",
+  "lineage_id": "LIN-7e3d0d48-49fd-5f9e-a773-bddfe88a28dc",
+  "approval_status": "active",
+  "schedule_version": 1,
+  "modules": [
+    {
+      "module_id": "MOD-GIT-101",
+      "module_version": "2026.2",
+      "order": 1,
+      "skill_ids": [
+        "SK-GIT"
+      ],
+      "duration_hours": 3.0,
+      "prerequisite_module_ids": [],
+      "source_record_ids": [
+        "MAT-AI-DCK",
+        "MAT-AI-GIT",
+        "MAT-AI-ML"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-GIT-101",
+        "rubric_version": "v1.0",
+        "task": "Submit PR Passing Branch & Lint Gate",
+        "deliverable": "Create feature branch, rebase cleanly, pass commit-lint checks.",
+        "criteria": [
+          {
+            "criterion_id": "RUB-GIT-101-C1",
+            "description": "Technical correctness & reproducibility",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "RUB-GIT-101-C2",
+            "description": "Documentation & operational safety",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 80.0,
+        "reviewer_id": "MGR-501"
+      },
+      "planned_start": "2026-12-07",
+      "planned_end": "2026-12-09",
+      "evaluation_date": "2026-12-09",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-GIT;prerequisite_of:MOD-DOCKER-102"
+    },
+    {
+      "module_id": "MOD-DOCKER-102",
+      "module_version": "2026.2",
+      "order": 2,
+      "skill_ids": [
+        "SK-DOCKER"
+      ],
+      "duration_hours": 5.0,
+      "prerequisite_module_ids": [
+        "MOD-GIT-101"
+      ],
+      "source_record_ids": [
+        "MAT-AI-DCK",
+        "MAT-AI-ML"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-DOCKER-102",
+        "rubric_version": "v1.0",
+        "task": "Containerize ML API in Docker",
+        "deliverable": "Build slim Dockerfile + docker-compose healthcheck.",
+        "criteria": [
+          {
+            "criterion_id": "RUB-DOCKER-102-C1",
+            "description": "Technical correctness & reproducibility",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "RUB-DOCKER-102-C2",
+            "description": "Documentation & operational safety",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 80.0,
+        "reviewer_id": "SME-01"
+      },
+      "planned_start": "2026-12-09",
+      "planned_end": "2026-12-18",
+      "evaluation_date": "2026-12-18",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-DOCKER;prerequisite_of:MOD-ML-103"
+    },
+    {
+      "module_id": "MOD-ML-103",
+      "module_version": "2026.2",
+      "order": 3,
+      "skill_ids": [
+        "SK-ML"
+      ],
+      "duration_hours": 8.0,
+      "prerequisite_module_ids": [
+        "MOD-DOCKER-102"
+      ],
+      "source_record_ids": [
+        "MAT-AI-ML"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-ML-103",
+        "rubric_version": "v1.0",
+        "task": "Train & Validate Baseline Classifier",
+        "deliverable": "Log metrics, confusion matrix, and drift baseline.",
+        "criteria": [
+          {
+            "criterion_id": "RUB-ML-103-C1",
+            "description": "Technical correctness & reproducibility",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "RUB-ML-103-C2",
+            "description": "Documentation & operational safety",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 82.0,
+        "reviewer_id": "SME-01"
+      },
+      "planned_start": "2026-12-21",
+      "planned_end": "2026-12-30",
+      "evaluation_date": "2026-12-30",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-ML"
+    }
+  ],
+  "schedule_start": "2026-12-07",
+  "target_deadline": null,
+  "feasible": true,
+  "warnings": [],
+  "rule_version": "1.0"
+}

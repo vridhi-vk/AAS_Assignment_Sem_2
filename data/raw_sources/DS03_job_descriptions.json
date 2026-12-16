@@ -1,0 +1,83 @@
+[
+  {
+    "record_id": "REC-DS03-AI-ENG",
+    "jd_id": "JD-AI-ENG",
+    "jd_version": "v2.0",
+    "role_title": "AI Engineer",
+    "role_level": "L2",
+    "department": "Applied AI Engineering",
+    "is_active": true,
+    "required_skills": [
+      "ML",
+      "Git",
+      "Docker",
+      "Python",
+      "SQL"
+    ],
+    "responsibilities": [
+      "Build and containerize ML inference services with Docker and Git CI workflows.",
+      "Maintain reproducible Python/SQL feature and model pipelines."
+    ],
+    "effective_from": "2026-01-01",
+    "event_timestamp": "2026-01-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-DS03-SR-ENG",
+    "jd_id": "JD-SR-ENG",
+    "jd_version": "v2.0",
+    "role_title": "Senior Engineer",
+    "role_level": "L3",
+    "department": "Core Platform Engineering",
+    "is_active": true,
+    "required_skills": [
+      "System Design",
+      "Leadership",
+      "Cloud",
+      "Python",
+      "SQL",
+      "REST APIs"
+    ],
+    "responsibilities": [
+      "Architect scalable cloud systems and lead architecture RFC reviews.",
+      "Mentor junior engineers and drive cross-team technical alignment."
+    ],
+    "effective_from": "2026-02-01",
+    "event_timestamp": "2026-02-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-DS03-DOTNET",
+    "jd_id": "JD-DOTNET-DEV",
+    "jd_version": "v1.5",
+    "role_title": ".NET Developer",
+    "role_level": "L2",
+    "department": "Digital Commerce",
+    "is_active": true,
+    "required_skills": [
+      "C#",
+      ".NET",
+      "SQL"
+    ],
+    "responsibilities": [
+      "Maintain .NET Core REST and SQL backend services."
+    ],
+    "effective_from": "2025-03-01",
+    "event_timestamp": "2025-03-01T00:00:00Z"
+  },
+  {
+    "record_id": "REC-DS03-LEGACY",
+    "jd_id": "JD-DEV-LEGACY",
+    "jd_version": "v0.9",
+    "role_title": "Developer (Deprecated)",
+    "role_level": "L1",
+    "department": "Applied AI Engineering",
+    "is_active": false,
+    "required_skills": [
+      "Python"
+    ],
+    "responsibilities": [
+      "Deprecated legacy role specification."
+    ],
+    "effective_from": "2022-01-01",
+    "event_timestamp": "2022-01-01T00:00:00Z"
+  }
+]

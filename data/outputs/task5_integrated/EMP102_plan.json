@@ -1,0 +1,141 @@
+{
+  "plan_id": "PLAN-df6cdb8b-75fb-5612-9f82-3280f330c5cf",
+  "plan_version": 1,
+  "employee_id": "EMP102",
+  "scenario_type": "promotion",
+  "feature_id": "FEAT-INTERIM-EMP102-None",
+  "lineage_id": "LIN-df6cdb8b-75fb-5612-9f82-3280f330c5cf",
+  "approval_status": "active",
+  "schedule_version": 1,
+  "modules": [
+    {
+      "module_id": "MOD-CLOUD-201",
+      "module_version": "2026.2",
+      "order": 1,
+      "skill_ids": [
+        "SK-CLOUD"
+      ],
+      "duration_hours": 8.0,
+      "prerequisite_module_ids": [],
+      "source_record_ids": [
+        "MAT-SR-CLD",
+        "MAT-SR-LDR",
+        "MAT-SR-SYS"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-CLOUD-201",
+        "rubric_version": "v1.0",
+        "task": "Multi-AZ Failover Blueprint",
+        "deliverable": "Design cloud failover and IAM least-privilege policy.",
+        "criteria": [
+          {
+            "criterion_id": "RUB-CLOUD-201-C1",
+            "description": "Technical correctness & reproducibility",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "RUB-CLOUD-201-C2",
+            "description": "Documentation & operational safety",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 85.0,
+        "reviewer_id": "SME-02"
+      },
+      "planned_start": "2026-12-07",
+      "planned_end": "2026-12-11",
+      "evaluation_date": "2026-12-11",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-CLOUD;prerequisite_of:MOD-SYSDES-202"
+    },
+    {
+      "module_id": "MOD-SYSDES-202",
+      "module_version": "2026.2",
+      "order": 2,
+      "skill_ids": [
+        "SK-SYSTEM-DESIGN"
+      ],
+      "duration_hours": 10.0,
+      "prerequisite_module_ids": [
+        "MOD-CLOUD-201"
+      ],
+      "source_record_ids": [
+        "MAT-SR-LDR",
+        "MAT-SR-SYS"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-SYSDES-202",
+        "rubric_version": "v1.0",
+        "task": "Author Distributed System RFC",
+        "deliverable": "Defend scaling, caching, and SLA trade-offs.",
+        "criteria": [
+          {
+            "criterion_id": "RUB-SYSDES-202-C1",
+            "description": "Technical correctness & reproducibility",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "RUB-SYSDES-202-C2",
+            "description": "Documentation & operational safety",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 85.0,
+        "reviewer_id": "SME-02"
+      },
+      "planned_start": "2026-12-14",
+      "planned_end": "2026-12-29",
+      "evaluation_date": "2026-12-29",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-SYSTEM-DESIGN;prerequisite_of:MOD-LEAD-203"
+    },
+    {
+      "module_id": "MOD-LEAD-203",
+      "module_version": "2026.2",
+      "order": 3,
+      "skill_ids": [
+        "SK-LEADERSHIP"
+      ],
+      "duration_hours": 6.0,
+      "prerequisite_module_ids": [
+        "MOD-SYSDES-202"
+      ],
+      "source_record_ids": [
+        "MAT-SR-LDR"
+      ],
+      "rubric": {
+        "rubric_id": "RUB-LEAD-203",
+        "rubric_version": "v1.0",
+        "task": "Lead Cross-Squad Design Review",
+        "deliverable": "Facilitate architecture review and mentoring plan.",
+        "criteria": [
+          {
+            "criterion_id": "RUB-LEAD-203-C1",
+            "description": "Technical correctness & reproducibility",
+            "weight": 0.6
+          },
+          {
+            "criterion_id": "RUB-LEAD-203-C2",
+            "description": "Documentation & operational safety",
+            "weight": 0.4
+          }
+        ],
+        "pass_threshold": 80.0,
+        "reviewer_id": "MGR-502"
+      },
+      "planned_start": "2026-12-29",
+      "planned_end": "2027-01-01",
+      "evaluation_date": "2027-01-01",
+      "completion_status": "pending",
+      "hours_completed": 0.0,
+      "selection_reason": "gap:SK-LEADERSHIP"
+    }
+  ],
+  "schedule_start": "2026-12-07",
+  "target_deadline": null,
+  "feasible": true,
+  "warnings": [],
+  "rule_version": "1.0"
+}
